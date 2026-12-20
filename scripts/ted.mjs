@@ -17,8 +17,13 @@ const MAX_AVVISI = 15000;     // limite della paginazione PAGE_NUMBER
 // Termine per le offerte o, nelle procedure ristrette, per le domande di partecipazione; esclusi gli annullamenti.
 export const CONDIZIONE = 'form-type IN (competition) AND (deadline-receipt-tender-date-lot>=today() OR deadline-receipt-request-date-lot>=today()) AND NOT change-reason-code=cancel';
 export const query = luoghi => `place-of-performance IN (${luoghi.join(' ')}) AND ${CONDIZIONE}`;
+// Enti italiani che indicano come luogo «ovunque», «ovunque nello SEE» o nessun luogo: finiscono in «Senza regione specificata».
+// Restano escluse le gare di enti italiani da eseguire all'estero.
+export const NON_INDICATO = ['anyw', 'anyw-eea', '00'];
+export const QUERY_NON_INDICATO = `buyer-country IN (ITA) AND place-of-performance IN (${NON_INDICATO.join(' ')}) AND NOT place-of-performance IN (ITA) AND ${CONDIZIONE}`;
 // L'ordinamento per scadenza non è stabile fra le pagine (scadenze a pari merito): si ordina per numero e si riordina qui.
-export const QUERY_NAZIONALE = query(['ITA']) + ' SORT BY publication-number';
+export const QUERY_NAZIONALE = `(place-of-performance IN (ITA) OR (buyer-country IN (ITA) AND place-of-performance IN (${NON_INDICATO.join(' ')}))) AND ${CONDIZIONE} SORT BY publication-number`;
+export const LUOGO_NON_INDICATO = 'luogo-non-indicato';
 
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 
@@ -56,11 +61,11 @@ export async function leggiTutto(q, opz = {}) {
   return { totale, avvisi: [...avvisi.values()] };
 }
 
-/** numero di avvisi per regione secondo TED, con la stessa condizione della query nazionale */
+/** numero di avvisi per regione secondo TED, e di quelli senza luogo in Italia, con la stessa condizione della query nazionale */
 export async function conteggiTed(opz = {}) {
   const out = {};
-  for (const [slug, , nuts] of REGIONI) {
-    const j = await cerca({ query: query(nuts), fields: ['publication-number'], page: 1, limit: 1, scope: 'ACTIVE', paginationMode: 'PAGE_NUMBER', onlyLatestVersions: true }, opz);
+  for (const [slug, q] of [...REGIONI.map(([slug, , nuts]) => [slug, query(nuts)]), [LUOGO_NON_INDICATO, QUERY_NON_INDICATO]]) {
+    const j = await cerca({ query: q, fields: ['publication-number'], page: 1, limit: 1, scope: 'ACTIVE', paginationMode: 'PAGE_NUMBER', onlyLatestVersions: true }, opz);
     out[slug] = j.totalNoticeCount;
     await pausa(opz.pausa ?? 300);
   }
@@ -68,8 +73,12 @@ export async function conteggiTed(opz = {}) {
 }
 
 export function conteggiLocali(avvisi) {
-  const out = Object.fromEntries(REGIONI.map(r => [r[0], 0]));
-  for (const n of avvisi) for (const r of regioniDa(n['place-of-performance'])) out[r]++;
+  const out = Object.fromEntries([...REGIONI.map(r => r[0]), LUOGO_NON_INDICATO].map(k => [k, 0]));
+  for (const n of avvisi) {
+    const luoghi = n['place-of-performance'] || [];
+    for (const r of regioniDa(luoghi)) out[r]++;
+    if (!luoghi.some(p => p.startsWith('IT'))) out[LUOGO_NON_INDICATO]++;
+  }
   return out;
 }
 
@@ -91,16 +100,23 @@ export function senzaVersioniSuperate(avvisi) {
     const o = alias.get(k);
     return o && o !== n ? radice(o, visti) : k;
   };
-  const gruppi = new Map();
+  const gruppi = new Map(), chiave = new Map();
   for (const n of avvisi) {
     const k = (n['procedure-identifier'] || n['publication-number']) + '|' + radice(n);
+    chiave.set(n, k);
     const p = gruppi.get(k);
     const piuRecente = !p || n['publication-date'] > p['publication-date'] ||
       (n['publication-date'] === p['publication-date'] && ((n['notice-version'] || 0) > (p['notice-version'] || 0) ||
         ((n['notice-version'] || 0) === (p['notice-version'] || 0) && n['publication-number'] > p['publication-number'])));
     if (piuRecente) gruppi.set(k, n);
   }
-  return [...gruppi.values()];
+  // i numeri delle versioni superate restano come alias della versione tenuta (ANAC può rimandare a una di esse)
+  const superati = new Map();
+  for (const n of avvisi) {
+    const t = gruppi.get(chiave.get(n));
+    if (t !== n) superati.set(t, [...(superati.get(t) || []), n['publication-number']]);
+  }
+  return [...gruppi.values()].map(n => superati.has(n) ? { ...n, superati: superati.get(n).sort() } : n);
 }
 
 /** testo multilingua: italiano, altrimenti la prima lingua dell'avviso */
@@ -147,7 +163,7 @@ export function normalizza(n) {
   const cpv = [...new Set(n['classification-cpv'] || [])];
   const motivo = n['change-reason-code'];
   const g = {
-    id: 'ted:' + numero, alias: ['ted:' + numero], fonti: ['ted'],
+    id: 'ted:' + numero, alias: ['ted:' + numero, ...(n.superati || []).map(x => 'ted:' + x)], fonti: ['ted'],
     ted: { numero, url: urlTed(numero) },
     pub: (n['publication-date'] || '').slice(0, 10),
     avviso: n['notice-type'] || null, procedura: n['procedure-type'] || null,

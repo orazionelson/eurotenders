@@ -6,27 +6,36 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REGIONI, SENZA_REGIONE, regioniDa, primaScadenza, scriviJson, leggiJson, ErroreRaccolta, segnala } from './comune.mjs';
+import { REGIONI, SENZA_REGIONE, oggiRoma, regioniDa, primaScadenza, scriviJson, leggiJson, ErroreRaccolta, segnala } from './comune.mjs';
 
-/** data di oggi a Roma, "AAAA-MM-GG" */
-export function oggiRoma(now = Date.now()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
-}
+export { oggiRoma };
 
 /**
- * Unisce le gare delle fonti attive. Una scheda ANAC che rimanda a un avviso TED presente viene fusa con esso:
- * identificativo e link ANAC, testi e codici da TED. Le regole di dettaglio si completano con il modulo ANAC.
+ * Unisce le gare delle fonti attive. Una scheda ANAC che rimanda a un avviso TED presente (anche a una sua versione
+ * superata) viene fusa con esso: testi, codici e importi da TED, collegamenti a entrambe le fonti. Se le prime
+ * scadenze differiscono vale la fonte pubblicata più di recente, a parità TED, e la gara riceve scadDiscordante.
+ * Una scheda ANAC senza corrispondenza resta una gara solo ANAC; il numero TED citato diventa tedRif.
  */
 export function unisciFonti(ted, anac = []) {
-  const perNumero = new Map(ted.map(g => [g.ted.numero, { ...g }]));
-  const out = [...perNumero.values()];
+  const out = ted.map(g => ({ ...g })), perNumero = new Map();
+  for (const g of out) for (const k of g.alias) if (k.startsWith('ted:')) perNumero.set(k.slice(4), g);
   for (const a of anac) {
     const t = a.ted?.numero && perNumero.get(a.ted.numero);
-    if (!t) { out.push(a); continue; }
+    if (!t) {
+      const { ted: rif, ...solo } = a;
+      out.push(rif ? { ...solo, tedRif: rif } : solo);
+      continue;
+    }
     t.id = a.id;
-    t.alias = [...new Set([a.id, ...a.alias, ...t.alias])];
+    t.alias = [...new Set([...a.alias, ...t.alias])];
     t.fonti = ['ted', 'anac'];
     t.anac = a.anac;
+    if (a.sottoSoglia) t.sottoSoglia = true;
+    const st = primaScadenza(t).slice(0, 10), sa = primaScadenza(a).slice(0, 10);
+    if (st !== sa) {
+      t.scadDiscordante = { ted: st, anac: sa };
+      if (a.pub > t.pub) t.lotti = a.lotti;
+    }
   }
   return out;
 }
@@ -49,6 +58,7 @@ export function statoFonte(fonte, esito, metaPrecedente, now) {
   // raccolta non eseguita (push in main): resta lo stato precedente
   const errore = esito === 'failure' || (esito === 'skipped' && prima.stato === 'errore');
   const s = { attiva: true, aggiornato: fonte.aggiornato, totale: fonte.totale, stato: errore ? 'errore' : 'ok' };
+  if (fonte.letti) s.letti = fonte.letti;
   if (s.stato === 'errore') s.erroreDal = prima.stato === 'errore' && prima.erroreDal ? prima.erroreDal : new Date(now).toISOString();
   return s;
 }

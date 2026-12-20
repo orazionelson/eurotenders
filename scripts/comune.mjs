@@ -70,6 +70,11 @@ export function testo(s) {
   return s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').replace(/\r\n?/g, '\n').replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+/** chiave di confronto per nomi scritti in modi diversi: senza accenti, maiuscole, solo lettere e cifre */
+export function chiave(s) {
+  return typeof s === 'string' ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+}
+
 /** solo http e https; un nome di dominio senza schema riceve https:// */
 export function link(u) {
   if (typeof u !== 'string') return null;
@@ -106,3 +111,18 @@ export class ErroreRaccolta extends Error { constructor(msg) { super(msg); this.
 
 /** annotazione visibile nel riepilogo di GitHub Actions */
 export function segnala(tipo, msg) { console.log(`::${tipo}::${msg.replace(/\n/g, '%0A')}`); }
+
+/** data di oggi a Roma, "AAAA-MM-GG" */
+export function oggiRoma(now = Date.now()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+/** istante → data e ora a Roma { giorno: "AAAA-MM-GG", ora: "HH:MM", fuso: "+01:00" | "+02:00" } */
+export function oraRoma(ms) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'longOffset' }).formatToParts(ms).map(x => [x.type, x.value]));
+  return { giorno: `${p.year}-${p.month}-${p.day}`, ora: `${p.hour}:${p.minute}`, fuso: p.timeZoneName.replace('GMT', '') || '+00:00' };
+}
+
+/** "AAAA-MM-GG" spostata di n giorni */
+export function piuGiorni(giorno, n) { const d = new Date(giorno + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }

@@ -178,7 +178,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
 <section id="p-avvio" aria-labelledby="h-avvio" hidden>
   <div class="intro">
     <h1 id="h-avvio">Gare d'appalto aperte nella tua regione</h1>
-    <p>Bandi pubblicati sulla Gazzetta europea (TED), ordinati dalla scadenza più vicina. Scegli la regione; i settori sono facoltativi e si cambiano in seguito.</p>
+    <p><span class="fontiAvvio">Bandi pubblicati sulla Gazzetta europea (TED)</span>, ordinati dalla scadenza più vicina. Scegli la regione; i settori sono facoltativi e si cambiano in seguito.</p>
   </div>
   <form id="avvioForm">
     <fieldset>
@@ -219,6 +219,8 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
         <option value="1000000-5000000">Da 1 a 5 milioni</option><option value="5000000-">Oltre 5 milioni</option><option value="na">Importo non indicato</option></select></div>
       <div id="fFonteBox" hidden><label class="f" for="fFonte">Fonte</label><select id="fFonte">
         <option value="">Tutte le fonti</option><option value="ted">TED</option><option value="anac">ANAC</option><option value="entrambe">TED e ANAC</option></select></div>
+      <div id="fSogliaBox" hidden><label class="f" for="fSoglia">Soglia europea</label><select id="fSoglia">
+        <option value="">Sopra e sotto soglia</option><option value="sotto">Solo sotto soglia europea</option></select></div>
       <div class="full"><span class="f" id="fSetL">Settori</span><div class="chips" id="fSet" role="group" aria-labelledby="fSetL"></div></div>
       <div class="full"><button class="lnk" id="fReset" type="button">Azzera i filtri</button></div>
     </div>
@@ -243,12 +245,13 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
 
 <section id="p-info" role="tabpanel" aria-labelledby="tab-info" hidden class="prose">
   <h1>Informazioni</h1>
-  <p>Elenco delle gare d'appalto pubbliche con termine ancora aperto, tratto dalla banca dati TED (Tenders Electronic Daily) dell'Unione europea e aggiornato una volta al giorno.</p>
+  <p>Elenco delle gare d'appalto pubbliche con termine ancora aperto, <span class="fontiInfo">tratto dalla banca dati TED (Tenders Electronic Daily) dell'Unione europea</span> e aggiornato una volta al giorno.</p>
   <h2>Cosa manca</h2>
   <p class="trasp"></p>
   <p>Date, importi e documenti vanno sempre verificati sull'avviso ufficiale, che fa fede. L'ora della scadenza è quella dichiarata nell'avviso.</p>
   <h2>Fonte</h2>
   <p>© European Union, <a href="https://ted.europa.eu">https://ted.europa.eu</a>. Riutilizzo secondo le <a href="https://ted.europa.eu/en/legal-notice">condizioni di TED</a>. Progetto indipendente, non affiliato all'Unione europea.</p>
+  <p class="conAnac" hidden>Avvisi nazionali da ANAC, <a href="https://pubblicitalegale.anticorruzione.it">Piattaforma di pubblicità a valore legale</a>. Progetto indipendente, non affiliato ad ANAC.</p>
   <h2>Riservatezza</h2>
   <p>Nessun account e nessun tracciamento. Regione, settori, preferiti e gare già viste restano nella memoria del browser di questo dispositivo. Non vengono raccolti nomi, email o telefoni dei referenti.</p>
   <h2>Tema</h2>
@@ -278,7 +281,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     'oth-single':'Altra procedura, una fase','oth-mult':'Altra procedura, più fasi','comp-tend':'Confronto competitivo'};
   const AVVISI = {'cn-desg':'Concorso di progettazione','qu-sy':'Sistema di qualificazione','cn-social':'Servizi sociali e altri servizi specifici'};
   const NATURA = {works:'Lavori',services:'Servizi',supplies:'Forniture',combined:'Misto'};
-  const MODIFICHE = {'update-add':'Aggiornato','cor-buy':'Rettificato','cor-pub':'Rettificato','cor-esen':'Rettificato','info-release':'Informazioni aggiunte'};
+  const MODIFICHE = {rettifica:'Rettificato','update-add':'Aggiornato','cor-buy':'Rettificato','cor-pub':'Rettificato','cor-esen':'Rettificato','info-release':'Informazioni aggiunte'};
   const LINGUE = {ita:'italiano',deu:'tedesco',eng:'inglese',fra:'francese',pol:'polacco',slv:'sloveno',spa:'spagnolo'};
 
   const fmtParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -313,7 +316,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   }
   function importoPieno(v, cur) { return v == null ? null : eur2.format(v) + (cur && cur !== 'EUR' ? ' ' + cur : ' €'); }
   const norm = s => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  /** testo, provincia, settori (almeno uno), fascia d'importo */
+  /** testo, provincia, settori (almeno uno), fascia d'importo, fonte, gare sotto soglia (schede ANAC P2) */
   function filtra(gare, f) {
     const q = norm(f.q).split(/\s+/).filter(Boolean);
     return gare.filter(g => {
@@ -322,6 +325,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
       if (f.imp === 'na') { if (g.importo != null) return false; }
       else if (f.imp) { const [a, b] = f.imp.split('-').map(x => x === '' ? Infinity : +x); if (g.importo == null || g.importo < a || g.importo >= b) return false; }
       if (f.fonte === 'entrambe' ? g.fonti.length < 2 : f.fonte && !g.fonti.includes(f.fonte)) return false;
+      if (f.soglia === 'sotto' && !g.sottoSoglia) return false;
       if (q.length) { const h = g._h || (g._h = norm([g.titolo, g.descr, g.ente, g.citta, (g.cpv || []).join(' '), g.lotti.map(l => l.titolo || '').join(' ')].join(' ')));
         if (!q.every(w => h.includes(w))) return false; }
       return true;
@@ -379,7 +383,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   // ---- stato
   let regione = store.get('regione', null); if (!regioniValide.has(regione)) regione = null;
   let dati = null, now = Date.now();
-  const filtri = { q: '', prov: '', imp: '', fonte: '', settori: (store.get('settori', []) || []).filter(s => settoreNome[s]) };
+  const filtri = { q: '', prov: '', imp: '', fonte: '', soglia: '', settori: (store.get('settori', []) || []).filter(s => settoreNome[s]) };
   let pref = (store.get('preferiti', []) || []).filter(p => p && p.id && regioniValide.has(p.r));
   let viste = null;
   const cache = new Map();
@@ -415,7 +419,15 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   }
   $('#retry').addEventListener('click', () => { cache.delete(regione); setRegione(regione); });
 
-  function trasparenza(d) { const due = d && Object.keys(d.fonti || {}).length > 1; document.querySelectorAll('.trasp').forEach(p => p.textContent = due ? TRASP.entrambe : TRASP.ted); }
+  /** testi che dipendono dalle fonti pubblicate; senza dati si usano quelle dell'ultimo caricamento */
+  function trasparenza(d) {
+    const anac = d ? !!(d.fonti || {}).anac : store.get('anac', false) === true;
+    if (d) store.set('anac', anac);
+    document.querySelectorAll('.trasp').forEach(p => p.textContent = anac ? TRASP.entrambe : TRASP.ted);
+    document.querySelectorAll('.fontiAvvio').forEach(p => p.textContent = anac ? 'Bandi pubblicati sulla Gazzetta europea (TED) e sulla piattaforma ANAC' : 'Bandi pubblicati sulla Gazzetta europea (TED)');
+    document.querySelectorAll('.fontiInfo').forEach(p => p.textContent = anac ? 'tratto dalla banca dati TED (Tenders Electronic Daily) dell\'Unione europea e dalla Piattaforma di pubblicità a valore legale di ANAC' : 'tratto dalla banca dati TED (Tenders Electronic Daily) dell\'Unione europea');
+    document.querySelectorAll('.conAnac').forEach(p => p.hidden = !anac);
+  }
   trasparenza(null);
 
   // ---- avvio
@@ -442,6 +454,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     if (nessuna) sel.append(el('option', { value: '-', text: `Provincia non indicata (${nessuna})` }));
     sel.value = filtri.prov;
     const piuFonti = Object.keys(dati.fonti || {}).length > 1; $('#fFonteBox').hidden = !piuFonti; if (!piuFonti) { filtri.fonte = ''; $('#fFonte').value = ''; }
+    const anac = !!(dati.fonti || {}).anac; $('#fSogliaBox').hidden = !anac; if (!anac) { filtri.soglia = ''; $('#fSoglia').value = ''; }
     const box = $('#fSet'); box.textContent = '';
     const sc = {}; dati.gare.forEach(g => g.settori.forEach(s => sc[s] = (sc[s] || 0) + 1));
     for (const [s, n] of G.SETTORI) box.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(filtri.settori.includes(s)), 'data-s': s, onclick: () => toggleSettore(s) }, n, ' ', el('small', { text: String(sc[s] || 0) })));
@@ -453,8 +466,9 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   $('#fProv').addEventListener('change', e => { filtri.prov = e.target.value; renderList(); });
   $('#fImp').addEventListener('change', e => { filtri.imp = e.target.value; renderList(); });
   $('#fFonte').addEventListener('change', e => { filtri.fonte = e.target.value; renderList(); });
-  $('#fReset').addEventListener('click', () => { filtri.q = filtri.prov = filtri.imp = filtri.fonte = ''; filtri.settori = []; store.set('settori', []);
-    $('#q').value = ''; $('#fProv').value = ''; $('#fImp').value = ''; $('#fFonte').value = ''; buildFilters(); renderList(); });
+  $('#fSoglia').addEventListener('change', e => { filtri.soglia = e.target.value; renderList(); });
+  $('#fReset').addEventListener('click', () => { filtri.q = filtri.prov = filtri.imp = filtri.fonte = filtri.soglia = ''; filtri.settori = []; store.set('settori', []);
+    $('#q').value = ''; $('#fProv').value = ''; $('#fImp').value = ''; $('#fFonte').value = ''; $('#fSoglia').value = ''; buildFilters(); renderList(); });
 
   // ---- età dei dati
   function renderStatus() {
@@ -492,6 +506,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     if (g.dps) flags.push('Sistema dinamico');
     if (g.sospesa) flags.push('Sospesa');
     if (g.modifica) flags.push(G.MODIFICHE[g.modifica] || 'Modificato');
+    if (g.sottoSoglia) flags.push('Sotto soglia europea');
     if (pa.altre) flags.push(pa.altre === 1 ? 'Un\'altra scadenza' : pa.altre + ' altre scadenze');
     const imp = G.importoBreve(g.importo, g.valuta);
     return el('li', { class: 'card' },
@@ -535,6 +550,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     if (filtri.prov) chip($('#fProv').selectedOptions[0]?.textContent.replace(/ \(\d+\)$/, '') || filtri.prov, () => { filtri.prov = ''; $('#fProv').value = ''; renderList(); });
     if (filtri.imp) chip($('#fImp').selectedOptions[0].textContent, () => { filtri.imp = ''; $('#fImp').value = ''; renderList(); });
     if (filtri.fonte) chip('Fonte: ' + $('#fFonte').selectedOptions[0].textContent, () => { filtri.fonte = ''; $('#fFonte').value = ''; renderList(); });
+    if (filtri.soglia) chip('Sotto soglia europea', () => { filtri.soglia = ''; $('#fSoglia').value = ''; renderList(); });
     filtri.settori.forEach(s => chip(settoreNome[s], () => toggleSettore(s)));
   }
 
@@ -559,12 +575,15 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     if (g.sospesa) tags.push(el('span', { class: 'tag warn', text: 'Sospesa per ricorso' }));
     if (g.modifica) tags.push(el('span', { class: 'tag', text: G.MODIFICHE[g.modifica] || 'Modificato' }));
     if (G.AVVISI[g.avviso]) tags.push(el('span', { class: 'tag', text: G.AVVISI[g.avviso] }));
+    if (g.sottoSoglia) tags.push(el('span', { class: 'tag', text: 'Sotto soglia europea' }));
     const kv = (dt, dd, w, small) => el('div', { class: w ? 'w' : null }, el('dt', { text: dt }), el('dd', {}, dd, small ? el('small', { text: small }) : null));
     const altri = pa.altre ? `${pa.altre === 1 ? 'Un altro lotto scade' : 'Altri lotti scadono'} più avanti` : null;
     const tipoScad = pa.lotto.tipo === 'domande' ? 'per le domande di partecipazione' : 'per le offerte';
     box.append(
       el('div', { class: 'dtags' }, tags),
       el('div', { class: 'dhead' }, el('h1', { id: 'h-gara', tabindex: '-1', text: g.titolo || '(oggetto non indicato)' }), el('p', { text: [g.ente, g.citta].filter(Boolean).join(' · ') })),
+      g.scadDiscordante ? el('p', { class: 'stale' }, el('b', { text: 'Scadenze diverse fra le fonti.' }),
+        ` TED indica il ${G.dataLunga(g.scadDiscordante.ted)}, ANAC il ${G.dataLunga(g.scadDiscordante.anac)}; qui compare quella dell'avviso pubblicato più di recente. Verifica sull'avviso ufficiale.`) : null,
       el('dl', { class: 'kv' },
         kv('Scadenza ' + tipoScad, G.dataLunga(pa.lotto.scad), true, altri),
         kv('Importo stimato', G.importoPieno(g.importo, g.valuta) || 'Importo non indicato'),
@@ -598,10 +617,12 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     const links = el('ul', { class: 'links' });
     if (sicuro(g.ted?.url)) links.append(el('li', {}, el('a', { class: 'pri', href: g.ted.url, target: '_blank', rel: 'noopener' }, 'Avviso ufficiale su TED', el('span', { text: g.ted.numero }))));
     if (sicuro(g.anac?.url)) links.append(el('li', {}, el('a', { class: sicuro(g.ted?.url) ? null : 'pri', href: g.anac.url, target: '_blank', rel: 'noopener' }, 'Avviso su ANAC', el('span', { text: 'Pubblicità a valore legale' }))));
+    if (sicuro(g.tedRif?.url)) links.append(el('li', {}, el('a', { href: g.tedRif.url, target: '_blank', rel: 'noopener' }, 'Avviso collegato su TED', el('span', { text: g.tedRif.numero }))));
     docs.slice(0, 3).forEach((u, i) => links.append(el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, docs.length > 1 ? `Documenti di gara (${i + 1})` : 'Documenti di gara', el('span', { text: host(u) })))));
     invii.slice(0, 2).forEach(u => links.append(el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, 'Presentazione delle offerte', el('span', { text: host(u) })))));
     box.append(el('h2', { text: 'Collegamenti' }), links,
-      el('div', { class: 'note' }, el('p', { text: 'Fa fede l\'avviso ufficiale. Ora della scadenza come dichiarata nell\'avviso.' }), el('p', { text: '© European Union, https://ted.europa.eu' })));
+      el('div', { class: 'note' }, el('p', { text: 'Fa fede l\'avviso ufficiale. Ora della scadenza come dichiarata nell\'avviso.' }),
+        g.fonti.includes('ted') ? el('p', { text: '© European Union, https://ted.europa.eu' }) : null, g.fonti.includes('anac') ? el('p', { text: 'Fonte: ANAC, Piattaforma di pubblicità a valore legale' }) : null));
   }
   function shareUrl(g, slug) { return location.href.split('#')[0] + hrefGara(slug, g); }
   async function share(g, slug) {

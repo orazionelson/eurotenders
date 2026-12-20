@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizza, senzaVersioniSuperate, conteggiLocali } from '../../scripts/ted.mjs';
 import { costruisci } from '../../scripts/unisci.mjs';
+import { aggiorna } from '../../scripts/anac.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -15,12 +16,17 @@ const root = path.resolve(here, '..', '..');
 export const NOW = Date.UTC(2026, 11, 20, 8, 0);
 export const AGGIORNATO = '2026-12-20T05:20:00.000Z';
 
-export function datiDiProva({ aggiornato = AGGIORNATO, extra = [] } = {}) {
-  const avvisi = JSON.parse(fs.readFileSync(path.join(here, '..', 'fixtures', 'ted-avvisi.json'), 'utf8')).notices;
+const fixture = f => JSON.parse(fs.readFileSync(path.join(here, '..', 'fixtures', f), 'utf8'));
+
+/** anac: true per pubblicare anche le schede ANAC salvate (come con ANAC_ATTIVA=true) */
+export function datiDiProva({ aggiornato = AGGIORNATO, extra = [], anac = false } = {}) {
+  const avvisi = fixture('ted-avvisi.json').notices;
   const gare = senzaVersioniSuperate(avvisi).map(normalizza);
   const ted = { v: 2, fonte: 'ted', aggiornato, query: 'prova', totale: avvisi.length, conteggi: conteggiLocali(avvisi), gare: [...gare, ...extra] };
+  const schede = anac ? ['anac-2026-12-18-pagina0.json', 'anac-2026-12-02-pagina0.json'].flatMap(f => fixture(f).content) : [];
+  const fonteAnac = anac ? { v: 2, fonte: 'anac', aggiornato, letti: { primo: '2026-12-01', ultimo: '2026-12-19' }, totale: 0, gare: aggiorna([], schede, '2026-12-20') } : null;
   const out = {};
-  for (const [nome, obj] of Object.entries(costruisci({ ted, now: NOW }))) out[nome] = JSON.stringify(obj);
+  for (const [nome, obj] of Object.entries(costruisci({ ted, anac: fonteAnac, tedEsito: 'success', anacEsito: 'success', now: NOW }))) out[nome] = JSON.stringify(obj);
   return out;
 }
 

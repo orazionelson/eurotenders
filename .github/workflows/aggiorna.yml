@@ -1,4 +1,4 @@
-# Ogni giorno: raccolta da TED, unione dei dati, commit dei file in data/ e pubblicazione del sito su GitHub Pages.
+# Ogni giorno: raccolta da TED (e da ANAC, se attivata), unione dei dati, commit dei file in data/ e pubblicazione del sito su GitHub Pages.
 # Lo stesso workflow pubblica il sito perché i commit fatti con GITHUB_TOKEN non avviano altri workflow.
 # Su push in main: solo unione e pubblicazione, senza richieste a TED.
 # Se la raccolta fallisce restano i dati precedenti, il sito viene pubblicato comunque e il workflow termina in errore.
@@ -39,13 +39,20 @@ jobs:
         continue-on-error: true
         run: node scripts/ted.mjs
 
-      # Raccolta ANAC: si aggiungerà qui come passo separato, con continue-on-error e la condizione vars.ANAC_ATTIVA == 'true'.
+      # ANAC resta spenta finché la variabile del repository ANAC_ATTIVA non vale true (Settings → Secrets and variables
+      # → Actions → Variables). Spenta: nessuna richiesta ad ANAC e nessun dato ANAC nel sito.
+      - name: Raccolta ANAC
+        id: anac
+        if: github.event_name != 'push' && vars.ANAC_ATTIVA == 'true'
+        continue-on-error: true
+        run: node scripts/anac.mjs
 
       - name: Unione e ripartizione per regione
         id: unisci
         continue-on-error: true
         env:
           TED_ESITO: ${{ steps.ted.outcome }}
+          ANAC_ESITO: ${{ steps.anac.outcome }}
           ANAC_ATTIVA: ${{ vars.ANAC_ATTIVA == 'true' && 'true' || 'false' }}
         run: node scripts/unisci.mjs
 
@@ -75,7 +82,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: Esito
-        if: steps.ted.outcome == 'failure' || steps.unisci.outcome == 'failure' || steps.commit.outcome == 'failure'
+        if: steps.ted.outcome == 'failure' || steps.anac.outcome == 'failure' || steps.unisci.outcome == 'failure' || steps.commit.outcome == 'failure'
         run: |
-          echo "::error::Raccolta TED: ${{ steps.ted.outcome }}; unione: ${{ steps.unisci.outcome }}; commit: ${{ steps.commit.outcome }}. Il sito pubblica gli ultimi dati validi."
+          echo "::error::Raccolta TED: ${{ steps.ted.outcome }}; raccolta ANAC: ${{ steps.anac.outcome }}; unione: ${{ steps.unisci.outcome }}; commit: ${{ steps.commit.outcome }}. Il sito pubblica gli ultimi dati validi."
           exit 1

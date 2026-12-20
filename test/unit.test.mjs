@@ -124,7 +124,8 @@ test('sospensione per ricorso e modifiche', () => {
 
 test('annullamenti esclusi nella query', () => {
   assert.match(ted.CONDIZIONE, /AND NOT change-reason-code=cancel$/);
-  assert.match(ted.QUERY_NAZIONALE, /^place-of-performance IN \(ITA\) AND .* SORT BY publication-number$/);
+  assert.equal(ted.QUERY_NAZIONALE, `(place-of-performance IN (ITA) OR (buyer-country IN (ITA) AND place-of-performance IN (anyw anyw-eea 00))) AND ${ted.CONDIZIONE} SORT BY publication-number`);
+  assert.equal(ted.QUERY_NON_INDICATO, `buyer-country IN (ITA) AND place-of-performance IN (anyw anyw-eea 00) AND NOT place-of-performance IN (ITA) AND ${ted.CONDIZIONE}`);
   assert.equal(ted.query(['ITH1', 'ITH2']).startsWith('place-of-performance IN (ITH1 ITH2) AND'), true);
   assert.ok(ted.FIELDS.length * 250 <= 10000, 'limite di 10.000 campi per pagina');
 });
@@ -143,6 +144,19 @@ test('versioni superate: resta la più recente; avvisi distinti della stessa pro
   const v2 = { ...base, 'publication-number': '2-2026', 'notice-identifier': 'bbbb', 'publication-date': '2026-10-05+02:00', 'change-notice-version-identifier': 'aaaa-01' };
   const v3 = { ...base, 'publication-number': '3-2026', 'notice-identifier': 'cccc', 'publication-date': '2026-10-09+02:00', 'change-notice-version-identifier': 'aaaa-01' };
   assert.deepEqual(ted.senzaVersioniSuperate([v1, v2, v3]).map(n => n['publication-number']), ['3-2026']);
+  // i numeri superati restano come alias, senza modificare gli avvisi letti
+  const tenuto = ted.senzaVersioniSuperate(AVVISI).find(n => n['publication-number'] === '864283-2026');
+  assert.deepEqual(ted.normalizza(tenuto).alias, ['ted:864283-2026', 'ted:834145-2026']);
+  assert.equal(avviso('864283-2026').superati, undefined);
+  assert.deepEqual(ted.senzaVersioniSuperate([v1, v2, v3])[0].superati, ['1-2026', '2-2026']);
+});
+
+test('enti italiani con luogo «ovunque» o non indicato: senza regione', () => {
+  const n = { ...structuredClone(avviso('876278-2026')), 'publication-number': '900001-2026', 'place-of-performance': ['anyw', 'anyw'] };
+  const g = ted.normalizza(n);
+  assert.deepEqual(g.luoghi, []); assert.equal(g.prov.length, 0);
+  assert.equal(ripartisci([g], '2026-12-20')['senza-regione'].length, 1);
+  assert.equal(ted.conteggiLocali([n, avviso('876278-2026')])[ted.LUOGO_NON_INDICATO], 1);
 });
 
 test('link: solo http e https; nomi di dominio senza schema completati', () => {
@@ -211,7 +225,8 @@ test('errori temporanei: nuovi tentativi; errori definitivi: stop', async () => 
 function tedFinto(avvisi, { sbaglia = () => 0 } = {}) {
   let giro = 0;
   return finto(b => {
-    if (/IN \(ITA\)/.test(b.query)) { if (b.page === 1) giro++; const s = avvisi.slice((b.page - 1) * b.limit, b.page * b.limit); return pagina(s, avvisi.length); }
+    if (/SORT BY/.test(b.query)) { if (b.page === 1) giro++; const s = avvisi.slice((b.page - 1) * b.limit, b.page * b.limit); return pagina(s, avvisi.length); }
+    if (b.query === ted.QUERY_NON_INDICATO) return pagina([], avvisi.filter(a => !a['place-of-performance'].some(p => p.startsWith('IT'))).length);
     const codici = /IN \(([^)]+)\)/.exec(b.query)[1].split(' ');
     const n = avvisi.filter(a => a['place-of-performance'].some(p => codici.some(c => p.startsWith(c)))).length;
     return pagina([], n + (codici[0] === 'ITH5' ? sbaglia(giro) : 0));
@@ -219,11 +234,14 @@ function tedFinto(avvisi, { sbaglia = () => 0 } = {}) {
 }
 
 test('raccolta completa: conteggi per regione coincidenti', async () => {
-  const f = tedFinto(AVVISI);
+  const ovunque = { ...structuredClone(avviso('876278-2026')), 'publication-number': '900001-2026', 'notice-identifier': 'zzzz', 'procedure-identifier': 'zzzz', 'place-of-performance': ['anyw'] };
+  const tutti = [...AVVISI, ovunque];
+  const f = tedFinto(tutti);
   const out = await ted.raccogli(opz(f));
-  assert.equal(out.totale, AVVISI.length); assert.equal(out.gare.length, AVVISI.length - 2); assert.equal(out.versioniSuperate, 2);
+  assert.equal(out.totale, tutti.length); assert.equal(out.gare.length, tutti.length - 2); assert.equal(out.versioniSuperate, 2);
+  assert.equal(out.conteggi[ted.LUOGO_NON_INDICATO], 1);
   assert.equal(out.conteggi['emilia-romagna'], AVVISI.filter(a => a['place-of-performance'].some(p => p.startsWith('ITH5'))).length);
-  assert.equal(f.chiamate.filter(c => c.limit === 1).length, 20, 'un conteggio per regione');
+  assert.equal(f.chiamate.filter(c => c.limit === 1).length, 21, 'un conteggio per regione e uno per il luogo non indicato');
   assert.ok(out.gare.every((g, i, a) => !i || a[i - 1].lotti.map(l => l.scad).sort()[0] <= g.lotti.map(l => l.scad).sort()[0]), 'ordinate per scadenza');
 });
 

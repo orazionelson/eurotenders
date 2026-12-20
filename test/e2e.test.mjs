@@ -259,3 +259,46 @@ test('schede con le frecce e tema scelto in Info', async t => {
   await p.reload(); await p.waitForSelector('#p-info:not([hidden])');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark', 'tema ricordato');
 });
+
+test('ANAC attiva: fonti e soglia nei filtri, collegamenti a entrambe, avviso di trasparenza; spenta: nessuna traccia', async t => {
+  server.setDati({ anac: true });
+  t.after(() => server.setDati());
+  const { p, ctx } = await apri(t);
+  await avvia(p);
+  assert.match(await p.textContent('#upd'), /^Dati TED e ANAC aggiornati il 20 dicembre 2026/);
+  const trasp = await p.textContent('#p-gare .trasp');
+  assert.match(trasp, /unisce gli avvisi di TED e di ANAC/); assert.match(trasp, /non comprende gli affidamenti diretti senza bando/);
+  await p.click('#fBtn');
+  assert.equal(await p.isVisible('#fFonteBox'), true); assert.equal(await p.isVisible('#fSogliaBox'), true);
+  const tutte = (await ids(p)).length;
+  await p.selectOption('#fSoglia', 'sotto');
+  const sotto = await p.$$eval('#cards li', n => n.map(li => li.innerText));
+  assert.ok(sotto.length > 0 && sotto.length < tutte);
+  assert.ok(sotto.every(x => /Sotto soglia europea/.test(x) && /Fonte: ANAC/.test(x) && !/TED \d/.test(x)), 'solo schede ANAC sotto soglia');
+  assert.match((await testi(p, '#active')).join(' '), /Sotto soglia europea/, 'filtro attivo mostrato');
+  await p.selectOption('#fSoglia', '');
+  await p.selectOption('#fFonte', 'entrambe');
+  const fuse = await p.$$eval('#cards li .src', n => n.map(x => [...x.querySelectorAll('a')].map(a => a.textContent)));
+  assert.ok(fuse.length > 0 && fuse.every(l => l.length === 2 && /^TED \d+-\d{4}$/.test(l[0]) && l[1] === 'ANAC'));
+  // dettaglio di una gara solo ANAC
+  await p.selectOption('#fFonte', 'anac');
+  await p.click('#cards li a[data-id]');
+  await p.waitForSelector('#p-gara:not([hidden]) h1');
+  const link = await p.$$eval('#detail .links a', n => n.map(a => [a.textContent, a.className, a.getAttribute('href')]));
+  assert.equal(link[0][0], 'Avviso su ANACPubblicità a valore legale'); assert.equal(link[0][1], 'pri');
+  assert.match(link[0][2], /^https:\/\/pubblicitalegale\.anticorruzione\.it\/bandi\/[0-9a-f-]{36}$/);
+  assert.match(await p.textContent('#detail'), /Fonte: ANAC, Piattaforma di pubblicità a valore legale/);
+  assert.doesNotMatch(await p.textContent('#detail .note'), /European Union/);
+  await p.goto(server.url + '#info');
+  assert.equal(await p.isVisible('#p-info .conAnac'), true);
+  // ANAC spenta: stessi testi e filtri della versione solo TED, anche dopo una visita con ANAC
+  server.setDati();
+  const q = await ctx.newPage(); await q.clock.setFixedTime(new Date(NOW)); await q.goto(server.url + '#gare'); await q.waitForSelector('#cards li');
+  await q.click('#fBtn');
+  assert.equal(await q.isVisible('#fSogliaBox'), false); assert.equal(await q.isVisible('#fFonteBox'), false);
+  assert.match(await q.textContent('#p-gare .trasp'), /^TED pubblica soprattutto le gare sopra le soglie europee/);
+  assert.match(await q.textContent('#upd'), /^Dati TED aggiornati/);
+  await q.goto(server.url + '#info');
+  assert.equal(await q.isVisible('#p-info .conAnac'), false);
+  assert.doesNotMatch(await q.innerText('#p-info'), /ANAC/, 'nessun testo visibile su ANAC');
+});

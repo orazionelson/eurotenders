@@ -3,8 +3,8 @@
  "fonti": {
   "ted": {
    "attiva": true,
-   "aggiornato": "2026-12-19T23:53:35.458Z",
-   "totale": 1443,
+   "aggiornato": "2026-12-20T01:00:04.577Z",
+   "totale": 1485,
    "stato": "ok"
   },
   "anac": {
@@ -12,7 +12,7 @@
   }
  },
  "query": {
-  "ted": "place-of-performance IN (ITA) AND form-type IN (competition) AND (deadline-receipt-tender-date-lot>=today() OR deadline-receipt-request-date-lot>=today()) AND NOT change-reason-code=cancel"
+  "ted": "(place-of-performance IN (ITA) OR (buyer-country IN (ITA) AND place-of-performance IN (anyw anyw-eea 00))) AND form-type IN (competition) AND (deadline-receipt-tender-date-lot>=today() OR deadline-receipt-request-date-lot>=today()) AND NOT change-reason-code=cancel"
  },
  "regioni": {
   "piemonte": {
@@ -117,7 +117,7 @@
   },
   "senza-regione": {
    "nome": "Senza regione specificata",
-   "gare": 55,
+   "gare": 97,
    "ted": null
   }
  }

@@ -4,9 +4,9 @@
   "type": "module",
   "description": "Prove unitarie ed end-to-end di tap4gare",
   "scripts": {
-    "test": "node --test unit.test.mjs",
+    "test": "node --test unit.test.mjs anac.test.mjs",
     "test:e2e": "node --test e2e.test.mjs",
-    "test:all": "node --test unit.test.mjs e2e.test.mjs"
+    "test:all": "node --test unit.test.mjs anac.test.mjs e2e.test.mjs"
   },
   "devDependencies": {
     "playwright": "^1.63.0"
