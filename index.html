@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Gare d'appalto pubbliche ancora aperte nella tua regione, dalla scadenza più vicina. Dati TED.">
+<title>tap4gare: gare d'appalto aperte</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315181c'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='19' font-weight='700' text-anchor='middle' fill='%237fe0cf'%3E4%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/*
+VOICE   strumento di lavoro sobrio: dice cosa scade e quando, rimanda all'avviso ufficiale
+IDEA    uno scadenzario tascabile delle gare pubbliche della propria regione
+COLOUR  bianco e nero; verde petrolio per i comandi e per la marca, rosso solo per le scadenze entro tre giorni
+TYPE    Space Grotesk per giorni, titoli e marca; Inter per il testo
+LAYOUT  barra delle schede in alto; colonna unica larga al massimo 760px
+*/
+:root{color-scheme:light dark;--tabs:56px;
+--bg:light-dark(#fff,#0e1114);--ink:light-dark(#15181c,#eef1f4);--muted:light-dark(#59626e,#a3acb7);
+--line:light-dark(#e2e5e9,#262b31);--soft:light-dark(#f3f5f7,#171b20);--edge:light-dark(#858e99,#6c747f);
+--acc:light-dark(#0b6b5e,#62d2bf);--accSoft:light-dark(#e3f3f0,#123430);--accInk:light-dark(#fff,#06231f);
+--urg:light-dark(#b42318,#ff9b8f);--urgSoft:light-dark(#fdecea,#3a1714);
+--warn:light-dark(#7a4f00,#f2c45c);--warnSoft:light-dark(#fff4d6,#33270b);
+--focus:light-dark(#0b6b5e,#62d2bf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--tabs) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0;line-height:1.15}
+h1{font-size:24px;font-weight:700;text-wrap:balance}
+h2{font-size:17px;font-weight:700;margin:24px 0 8px}
+a{color:var(--acc)}
+[hidden]{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:4px;height:var(--tabs);padding:0 8px 0 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{flex:none;font:700 18px/1 "Space Grotesk",sans-serif;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:8px;margin-right:8px;text-decoration:none;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.brand i{font-style:normal;color:light-dark(#7fe0cf,#0b6b5e)}
+.tablist{display:flex;height:100%;margin-left:auto}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;height:var(--tabs);min-width:44px;padding:0 10px;display:inline-flex;align-items:center;font:600 14px Inter,sans-serif;color:var(--muted);border-bottom:3px solid transparent}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
+.tab .n{margin-left:5px;font:700 12px "Space Grotesk",sans-serif;background:var(--soft);border-radius:9px;padding:1px 6px;color:var(--ink)}
+
+main{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 14px Inter,sans-serif;color:inherit;background:var(--soft);border:1px solid var(--edge);border-radius:8px;padding:0 14px;min-height:44px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.wide{width:100%}
+.lnk{all:unset;cursor:pointer;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.lnk:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+input,select{font:inherit;font-size:16px;color:inherit;background:var(--soft);border:1px solid var(--edge);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 4px}
+.muted{color:var(--muted);font-size:13px}
+.note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
+.note p{margin:0 0 6px}
+
+/* avvio */
+.intro{margin:4px 0 20px}
+.intro p{margin:8px 0 0;color:var(--muted);max-width:60ch}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font:700 15px "Space Grotesk",sans-serif;margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--edge);background:var(--bg);color:inherit;cursor:pointer;font:600 14px Inter,sans-serif}
+.chip[aria-pressed=true]{background:var(--accSoft);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.chip[aria-pressed=true]::before{content:"✓";font-weight:700;color:var(--acc)}
+.chip small{font-weight:500;color:var(--muted)}
+
+/* stato */
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin-bottom:12px}
+.status h1{font-size:22px;flex:1 1 auto}
+.status .upd{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
+.stale{display:block;background:var(--warnSoft);color:var(--ink);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.stale b{color:var(--warn);margin-right:4px}
+.search{position:relative}
+.search input{padding-left:38px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+.frow{display:flex;gap:8px;margin-top:8px;align-items:center}
+.frow .btn{flex:none}
+.count{margin:0 0 0 auto;font-size:13px;color:var(--muted);text-align:right}
+.filters{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.filters .full{grid-column:1/-1}
+@media(max-width:480px){.filters{grid-template-columns:1fr}}
+.active{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.active .chip{font-size:13px;padding:0 12px}
+.active .chip::after{content:"✕";font-size:11px;color:var(--muted)}
+
+/* schede */
+.cards{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.card{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.card:hover{border-color:var(--edge)}
+.card>a{display:block;padding:12px 56px 12px 14px;color:inherit;text-decoration:none;border-radius:12px}
+.card>a:focus-visible{outline-offset:-2px}
+.ctop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+.days{font:700 13px/1 "Space Grotesk",sans-serif;padding:5px 8px;border-radius:6px;background:var(--soft);font-variant-numeric:tabular-nums}
+.days.u{background:var(--urgSoft);color:var(--urg)}
+.tag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.tag.new{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.tag.warn{border-color:transparent;background:var(--warnSoft);color:var(--warn)}
+.ct{font:600 16px/1.3 Inter,sans-serif;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cm{margin:4px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.cf{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0}
+.cf div{display:flex;gap:6px;align-items:baseline}
+.cf dt{font-size:12px;color:var(--muted)}
+.cf dd{margin:0;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.cf .na{font-weight:500;color:var(--muted)}
+.star{all:unset;box-sizing:border-box;position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:22px;cursor:pointer;color:var(--muted)}
+.star:hover{background:var(--soft)}
+.star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.star[aria-pressed=true]{color:var(--acc)}
+.star[aria-pressed=true] svg{fill:currentColor}
+.star:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.empty{padding:28px 8px;text-align:center;color:var(--muted)}
+
+/* dettaglio */
+.back{margin:-4px 0 8px}
+.dtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.dhead h1{font-size:21px;overflow-wrap:anywhere}
+.dhead h1:focus{outline:none}
+.dhead p{margin:6px 0 0;color:var(--muted)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.kv div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.kv .w{grid-column:1/-1}
+.kv dt{font-size:12px;color:var(--muted)}
+.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.kv dd small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.desc{white-space:pre-line;margin:0;max-width:70ch;overflow-wrap:anywhere}
+.lots{list-style:none;margin:0;padding:0}
+.lots li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.lots .lt{font-weight:600;overflow-wrap:anywhere}
+.lots .ls{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.lots .ls.x{color:var(--muted);text-decoration:line-through}
+.lots .lm{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.links a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 14px;border:1px solid var(--edge);border-radius:8px;color:inherit;text-decoration:none;font-weight:600}
+.links a:hover{border-color:var(--muted)}
+.links a span{font-weight:400;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.links a.pri{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20}
+
+/* info */
+.prose p,.prose li{max-width:65ch}
+.prose ul{padding-left:20px}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.radios input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--acc)}
+.radios label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.radios label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.radios input:focus-visible{outline:none}
+footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:var(--muted)}
+
+.src{margin:-6px 0 0;padding:0 14px 4px;font-size:13px;color:var(--muted)}
+.src a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.card>a{padding-bottom:6px}
+.card>.cl{display:block;padding:12px 56px 12px 14px}
+.loaderr{background:var(--urgSoft);border-radius:8px;padding:12px;margin:0 0 12px}
+.loaderr p{margin:0 0 8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#gare" id="brand" aria-label="tap4gare, elenco delle gare">tap<i>4</i>gare</a>
+  <div class="tablist" role="tablist" aria-label="Sezioni">
+    <button class="tab" type="button" role="tab" id="tab-gare" aria-controls="p-gare" data-tab="gare">Gare</button>
+    <button class="tab" type="button" role="tab" id="tab-preferiti" aria-controls="p-preferiti" data-tab="preferiti" tabindex="-1">Preferiti<span class="n" id="favN" hidden></span></button>
+    <button class="tab" type="button" role="tab" id="tab-info" aria-controls="p-info" data-tab="info" tabindex="-1">Info</button>
+  </div>
+</header>
+
+<main>
+<section id="p-avvio" aria-labelledby="h-avvio" hidden>
+  <div class="intro">
+    <h1 id="h-avvio">Gare d'appalto aperte nella tua regione</h1>
+    <p>Bandi pubblicati sulla Gazzetta europea (TED), ordinati dalla scadenza più vicina. Scegli la regione; i settori sono facoltativi e si cambiano in seguito.</p>
+  </div>
+  <form id="avvioForm">
+    <fieldset>
+      <legend id="l-reg">Regione</legend>
+      <select id="avvioRegione" aria-labelledby="l-reg"></select>
+    </fieldset>
+    <fieldset>
+      <legend>Settori <span class="muted">(facoltativo)</span></legend>
+      <div class="chips" id="avvioSettori"></div>
+    </fieldset>
+    <button class="btn pri wide" type="submit">Mostra le gare</button>
+  </form>
+  <div class="note"><p class="trasp"></p></div>
+</section>
+
+<section id="p-gare" role="tabpanel" aria-labelledby="tab-gare" hidden>
+  <div class="status">
+    <h1 id="regName">Gare</h1>
+    <a class="lnk" href="#avvio">Cambia regione</a>
+    <p class="upd" id="upd"></p>
+  </div>
+  <p class="stale" id="stale" role="status" hidden></p>
+  <div class="loaderr" id="loadErr" role="alert" hidden><p id="loadErrTxt"></p><button class="btn" type="button" id="retry">Riprova</button></div>
+  <div id="listUi">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <label class="sr" for="q">Cerca per oggetto, ente o codice CPV</label>
+      <input type="search" id="q" placeholder="Cerca oggetto, ente, CPV" autocomplete="off">
+    </div>
+    <div class="frow">
+      <button class="btn" id="fBtn" type="button" aria-expanded="false" aria-controls="filters">Filtri</button>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+    <div class="filters" id="filters" hidden>
+      <div><label class="f" for="fProv">Provincia</label><select id="fProv"></select></div>
+      <div><label class="f" for="fImp">Importo stimato</label><select id="fImp">
+        <option value="">Tutti gli importi</option><option value="0-500000">Fino a 500.000 €</option><option value="500000-1000000">Da 500.000 € a 1 milione</option>
+        <option value="1000000-5000000">Da 1 a 5 milioni</option><option value="5000000-">Oltre 5 milioni</option><option value="na">Importo non indicato</option></select></div>
+      <div id="fFonteBox" hidden><label class="f" for="fFonte">Fonte</label><select id="fFonte">
+        <option value="">Tutte le fonti</option><option value="ted">TED</option><option value="anac">ANAC</option><option value="entrambe">TED e ANAC</option></select></div>
+      <div class="full"><span class="f" id="fSetL">Settori</span><div class="chips" id="fSet" role="group" aria-labelledby="fSetL"></div></div>
+      <div class="full"><button class="lnk" id="fReset" type="button">Azzera i filtri</button></div>
+    </div>
+    <div class="active" id="active"></div>
+    <ul class="cards" id="cards" aria-label="Gare aperte"></ul>
+    <p class="empty" id="empty" hidden></p>
+  </div>
+  <div class="note"><p class="trasp"></p></div>
+</section>
+
+<section id="p-gara" aria-labelledby="h-gara" hidden>
+  <p class="back"><a class="lnk" href="#gare" id="backLink">← Elenco</a></p>
+  <div id="detail"></div>
+</section>
+
+<section id="p-preferiti" role="tabpanel" aria-labelledby="tab-preferiti" hidden>
+  <h1>Preferiti</h1>
+  <p class="muted">Salvati solo su questo dispositivo.</p>
+  <ul class="cards" id="favCards" aria-label="Gare preferite"></ul>
+  <p class="empty" id="favEmpty" hidden>Nessun preferito. Tocca la stella di una gara per ritrovarla qui.</p>
+</section>
+
+<section id="p-info" role="tabpanel" aria-labelledby="tab-info" hidden class="prose">
+  <h1>Informazioni</h1>
+  <p>Elenco delle gare d'appalto pubbliche con termine ancora aperto, tratto dalla banca dati TED (Tenders Electronic Daily) dell'Unione europea e aggiornato una volta al giorno.</p>
+  <h2>Cosa manca</h2>
+  <p class="trasp"></p>
+  <p>Date, importi e documenti vanno sempre verificati sull'avviso ufficiale, che fa fede. L'ora della scadenza è quella dichiarata nell'avviso.</p>
+  <h2>Fonte</h2>
+  <p>© European Union, <a href="https://ted.europa.eu">https://ted.europa.eu</a>. Riutilizzo secondo le <a href="https://ted.europa.eu/en/legal-notice">condizioni di TED</a>. Progetto indipendente, non affiliato all'Unione europea.</p>
+  <h2>Riservatezza</h2>
+  <p>Nessun account e nessun tracciamento. Regione, settori, preferiti e gare già viste restano nella memoria del browser di questo dispositivo. Non vengono raccolti nomi, email o telefoni dei referenti.</p>
+  <h2>Tema</h2>
+  <div class="radios" role="radiogroup" aria-label="Tema">
+    <label><input type="radio" name="tema" value="auto"> Automatico</label>
+    <label><input type="radio" name="tema" value="light"> Chiaro</label>
+    <label><input type="radio" name="tema" value="dark"> Scuro</label>
+  </div>
+  <h2>Dati salvati</h2>
+  <p><button class="btn" id="wipe" type="button">Cancella preferenze e preferiti</button></p>
+</section>
+</main>
+<footer>© European Union, https://ted.europa.eu · Progetto indipendente, non affiliato all'Unione europea.</footer>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script id="core">
+// Funzioni pure: date nel fuso di Roma, giorni rimanenti, prima scadenza aperta, filtri, calendario.
+(function () {
+  const SETTORI = [['lavori','Lavori'],['progettazione','Progettazione'],['informatica','Informatica'],['ambiente','Verde, pulizie e ambiente'],
+    ['ristorazione','Ristorazione e alimentari'],['trasporti','Trasporti'],['sanita','Sanità e sociale'],['formazione','Formazione'],
+    ['arredi','Arredi'],['imprese','Servizi alle imprese'],['altro','Altro']];
+  const REGIONI = [['piemonte','Piemonte'],['valle-d-aosta',"Valle d'Aosta"],['liguria','Liguria'],['lombardia','Lombardia'],['trentino-alto-adige','Trentino-Alto Adige'],
+    ['veneto','Veneto'],['friuli-venezia-giulia','Friuli-Venezia Giulia'],['emilia-romagna','Emilia-Romagna'],['toscana','Toscana'],['umbria','Umbria'],['marche','Marche'],
+    ['lazio','Lazio'],['abruzzo','Abruzzo'],['molise','Molise'],['campania','Campania'],['puglia','Puglia'],['basilicata','Basilicata'],['calabria','Calabria'],
+    ['sicilia','Sicilia'],['sardegna','Sardegna'],['senza-regione','Senza regione specificata']];
+  const PROCEDURE = {open:'Aperta',restricted:'Ristretta','neg-w-call':'Negoziata con bando','comp-dial':'Dialogo competitivo',innovation:"Partenariato per l'innovazione",
+    'oth-single':'Altra procedura, una fase','oth-mult':'Altra procedura, più fasi','comp-tend':'Confronto competitivo'};
+  const AVVISI = {'cn-desg':'Concorso di progettazione','qu-sy':'Sistema di qualificazione','cn-social':'Servizi sociali e altri servizi specifici'};
+  const NATURA = {works:'Lavori',services:'Servizi',supplies:'Forniture',combined:'Misto'};
+  const MODIFICHE = {'update-add':'Aggiornato','cor-buy':'Rettificato','cor-pub':'Rettificato','cor-esen':'Rettificato','info-release':'Informazioni aggiunte'};
+  const LINGUE = {ita:'italiano',deu:'tedesco',eng:'inglese',fra:'francese',pol:'polacco',slv:'sloveno',spa:'spagnolo'};
+
+  const fmtParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  function romeParts(ts) { const o = {}; for (const p of fmtParts.formatToParts(new Date(ts))) o[p.type] = +p.value; return o; }
+  function tzOffset(ts) { const p = romeParts(ts); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ts / 1000) * 1000; }
+  /** "2027-02-03T12:00" letto come ora italiana; senza ora vale fino a fine giornata */
+  function istante(scad) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(scad || ''); if (!m) return NaN;
+    const g = Date.UTC(+m[1], m[2] - 1, +m[3], m[4] ? +m[4] : 23, m[5] ? +m[5] : 59);
+    let t = g - tzOffset(g); t = g - tzOffset(t); return t;
+  }
+  function romeDay(ts) { const p = romeParts(ts); return Date.UTC(p.year, p.month - 1, p.day) / 864e5; }
+  /** giorni di calendario fra oggi e la scadenza, a Roma */
+  function giorni(scad, now) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(scad); return Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5 - romeDay(now); }
+  function giorniTesto(n) { return n <= 0 ? 'Oggi' : n === 1 ? 'Domani' : n + ' giorni'; }
+  /** prima scadenza ancora aperta e numero delle altre scadenze aperte diverse */
+  function primaAperta(g, now) {
+    const open = g.lotti.filter(l => l.scad && istante(l.scad) > now).sort((a, b) => istante(a.scad) - istante(b.scad));
+    if (!open.length) return null;
+    return { lotto: open[0], altre: new Set(open.map(l => l.scad)).size - 1, aperti: open.length };
+  }
+  const MESI = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+  const MESI_L = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  function dataBreve(scad, anno) { const [d, t] = scad.split('T'); const [y, mo, da] = d.split('-'); return `${+da} ${MESI[mo - 1]}${anno ? ' ' + y : ''}${t ? ', ' + t : ''}`; }
+  function dataLunga(scad) { const [d, t] = scad.split('T'); const [y, mo, da] = d.split('-'); return `${+da} ${MESI_L[mo - 1]} ${y}${t ? ' alle ' + t : ''}`; }
+  const eur = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 });
+  const eur2 = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function importoBreve(v, cur) {
+    if (v == null) return null; const c = cur && cur !== 'EUR' ? ' ' + cur : ' €';
+    if (v >= 1e6) return (v / 1e6).toLocaleString('it-IT', { maximumFractionDigits: v >= 1e8 ? 0 : 2 }) + ' mln' + c;
+    return eur.format(v) + c;
+  }
+  function importoPieno(v, cur) { return v == null ? null : eur2.format(v) + (cur && cur !== 'EUR' ? ' ' + cur : ' €'); }
+  const norm = s => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  /** testo, provincia, settori (almeno uno), fascia d'importo */
+  function filtra(gare, f) {
+    const q = norm(f.q).split(/\s+/).filter(Boolean);
+    return gare.filter(g => {
+      if (f.prov === '-' ? g.prov && g.prov.length : f.prov && !(g.prov || []).some(p => p.nuts === f.prov)) return false;
+      if (f.settori && f.settori.length && !g.settori.some(s => f.settori.includes(s))) return false;
+      if (f.imp === 'na') { if (g.importo != null) return false; }
+      else if (f.imp) { const [a, b] = f.imp.split('-').map(x => x === '' ? Infinity : +x); if (g.importo == null || g.importo < a || g.importo >= b) return false; }
+      if (f.fonte === 'entrambe' ? g.fonti.length < 2 : f.fonte && !g.fonti.includes(f.fonte)) return false;
+      if (q.length) { const h = g._h || (g._h = norm([g.titolo, g.descr, g.ente, g.citta, (g.cpv || []).join(' '), g.lotti.map(l => l.titolo || '').join(' ')].join(' ')));
+        if (!q.every(w => h.includes(w))) return false; }
+      return true;
+    });
+  }
+  /** file .ics: evento all'ora della scadenza, promemoria il giorno prima */
+  function ics(g, lotto, url, stamp) {
+    const esc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    const [d, t] = lotto.scad.split('T'); const dt = d.replace(/-/g, '') + 'T' + (t || '23:59').replace(':', '') + '00';
+    const fold = line => { const out = []; let cur = '', bytes = 0; const enc = new TextEncoder();
+      for (const ch of line) { const b = enc.encode(ch).length; if (bytes + b > 74) { out.push(cur); cur = ' '; bytes = 1; } cur += ch; bytes += b; }
+      out.push(cur); return out.join('\r\n'); };
+    const tipo = lotto.tipo === 'domande' ? 'domande di partecipazione' : 'offerte';
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//tap4gare//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VTIMEZONE', 'TZID:Europe/Rome', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+      'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE',
+      'BEGIN:VEVENT', `UID:${g.id.replace(/[^\w-]/g, '-')}${lotto.id ? '-' + lotto.id : ''}@tap4gare`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Europe/Rome:${dt}`, 'DURATION:PT30M',
+      `SUMMARY:${esc('Scadenza ' + tipo + ': ' + g.titolo.slice(0, 120))}`,
+      `DESCRIPTION:${esc((g.ente || '') + '\n' + url + '\nVerificare la scadenza sull\'avviso ufficiale.')}`, `URL:${url}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P1D', `DESCRIPTION:${esc('Domani scade: ' + g.titolo.slice(0, 80))}`, 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+  }
+  /** fonti della gara in parole */
+  function fonteTesto(g) { const f = g.fonti || []; return f.length > 1 ? 'TED e ANAC' : f[0] === 'anac' ? 'ANAC' : 'TED'; }
+  /** gara per identificativo o alias (una gara unita può essere stata salvata con un identificativo precedente) */
+  function trova(gare, id) { return (gare || []).find(g => g.id === id || (g.alias || []).includes(id)) || null; }
+  /** nuova: nessuno dei suoi identificativi era nell'elenco alla visita precedente */
+  function nuova(g, viste) { return !!viste && !(g.alias || [g.id]).some(a => viste.has(a)); }
+  /** link della fonte principale, per il calendario e per "apri l'avviso" */
+  function urlAvviso(g) { return g.ted?.url || g.anac?.url || null; }
+  /** data più vecchia fra le fonti attive: misura l'età dei dati */
+  function aggiornamento(d) { const t = Object.values(d.fonti || {}).map(f => Date.parse(f.aggiornato)).filter(Number.isFinite); return t.length ? Math.min(...t) : NaN; }
+  globalThis.GARE = { fonteTesto, trova, nuova, urlAvviso, aggiornamento, SETTORI, REGIONI, PROCEDURE, AVVISI, NATURA, MODIFICHE, LINGUE, istante, giorni, giorniTesto, primaAperta, dataBreve, dataLunga, importoBreve, importoPieno, filtra, ics, norm };
+})();
+</script>
+<script>
+(function () {
+  const G = globalThis.GARE, $ = s => document.querySelector(s);
+  const store = { get(k, d) { try { const v = localStorage.getItem('gare.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('gare.' + k, JSON.stringify(v)); } catch (e) {} } };
+  const sess = { get(k) { try { return JSON.parse(sessionStorage.getItem('gare.' + k)); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem('gare.' + k, JSON.stringify(v)); } catch (e) {} } };
+  const settoreNome = Object.fromEntries(G.SETTORI), regioniValide = new Set(G.REGIONI.map(r => r[0]));
+  const el = (tag, props, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props || {})) { if (v == null || v === false) continue; if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c != null && c !== false) n.append(c); return n; };
+  /** i dati vengono da terzi: solo link http e https */
+  const sicuro = u => typeof u === 'string' && /^https?:\/\/[^\s]+$/i.test(u) ? u : null;
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" stroke-linejoin="round"/></svg>';
+  const TRASP = { ted: 'TED pubblica soprattutto le gare sopra le soglie europee: molti affidamenti piccoli non compaiono. Fa fede l\'avviso ufficiale.',
+    entrambe: 'L\'elenco unisce gli avvisi di TED e di ANAC (Pubblicità a valore legale), ma non comprende gli affidamenti diretti senza bando. Fa fede l\'avviso ufficiale.' };
+
+  // ---- tema
+  function applyTheme(t) { if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+  applyTheme(store.get('tema', 'auto'));
+  document.querySelectorAll('input[name=tema]').forEach(r => { r.checked = r.value === store.get('tema', 'auto'); r.addEventListener('change', () => { store.set('tema', r.value); applyTheme(r.value); }); });
+
+  // ---- stato
+  let regione = store.get('regione', null); if (!regioniValide.has(regione)) regione = null;
+  let dati = null, now = Date.now();
+  const filtri = { q: '', prov: '', imp: '', fonte: '', settori: (store.get('settori', []) || []).filter(s => settoreNome[s]) };
+  let pref = (store.get('preferiti', []) || []).filter(p => p && p.id && regioniValide.has(p.r));
+  let viste = null;
+  const cache = new Map();
+
+  /** file della regione; gli errori di rete o di formato arrivano a chi chiama */
+  async function load(slug) {
+    if (cache.has(slug)) return cache.get(slug);
+    const r = await fetch('data/' + slug + '.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (d.v !== 2 || !Array.isArray(d.gare)) throw new Error('formato dei dati non riconosciuto');
+    cache.set(slug, d); return d;
+  }
+
+  /** "nuova": comparsa dopo la visita precedente; una visita è una sessione del browser */
+  function marcaViste(slug, gare) {
+    const key = 'viste.' + slug; let prev = sess.get(key);
+    if (prev === null) { prev = store.get(key, null); sess.set(key, prev || []); store.set(key, gare.flatMap(g => g.alias || [g.id])); }
+    viste = prev && prev.length ? new Set(prev) : null;
+  }
+  const eNuova = (g, slug) => slug === regione && G.nuova(g, viste);
+
+  async function setRegione(slug) {
+    regione = slug; store.set('regione', slug);
+    $('#loadErr').hidden = true; $('#listUi').hidden = false;
+    try { dati = await load(slug); }
+    catch (e) {
+      dati = null; $('#regName').textContent = G.REGIONI.find(r => r[0] === slug)[1]; $('#upd').textContent = ''; $('#stale').hidden = true;
+      $('#loadErrTxt').textContent = 'Non riesco a caricare l\'elenco (' + e.message + '). Controlla la connessione e riprova.';
+      $('#loadErr').hidden = false; $('#listUi').hidden = true; return;
+    }
+    now = Date.now(); marcaViste(slug, dati.gare); filtri.prov = ''; buildFilters(); renderStatus(); renderList();
+  }
+  $('#retry').addEventListener('click', () => { cache.delete(regione); setRegione(regione); });
+
+  function trasparenza(d) { const due = d && Object.keys(d.fonti || {}).length > 1; document.querySelectorAll('.trasp').forEach(p => p.textContent = due ? TRASP.entrambe : TRASP.ted); }
+  trasparenza(null);
+
+  // ---- avvio
+  function buildAvvio() {
+    const sel = $('#avvioRegione'); sel.textContent = '';
+    for (const [s, n] of G.REGIONI) sel.append(el('option', { value: s, text: n, selected: s === (regione || 'emilia-romagna') }));
+    const box = $('#avvioSettori'); box.textContent = '';
+    for (const [s, n] of G.SETTORI) box.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(filtri.settori.includes(s)), 'data-s': s, text: n,
+      onclick: e => { const b = e.currentTarget; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); } }));
+  }
+  $('#avvioForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    filtri.settori = [...document.querySelectorAll('#avvioSettori [aria-pressed=true]')].map(b => b.dataset.s); store.set('settori', filtri.settori);
+    const slug = $('#avvioRegione').value;
+    if (location.hash === '#gare') { await setRegione(slug); route(); } else { regione = slug; store.set('regione', slug); dati = null; location.hash = '#gare'; }
+  });
+
+  // ---- filtri
+  function buildFilters() {
+    const counts = {}; let nessuna = 0;
+    for (const g of dati.gare) { if (!g.prov || !g.prov.length) nessuna++; for (const p of g.prov || []) (counts[p.nuts] ??= { nome: p.nome, n: 0 }).n++; }
+    const sel = $('#fProv'); sel.textContent = ''; sel.append(el('option', { value: '', text: 'Tutte le province' }));
+    Object.entries(counts).sort((a, b) => a[1].nome.localeCompare(b[1].nome, 'it')).forEach(([k, v]) => sel.append(el('option', { value: k, text: `${v.nome} (${v.n})` })));
+    if (nessuna) sel.append(el('option', { value: '-', text: `Provincia non indicata (${nessuna})` }));
+    sel.value = filtri.prov;
+    const piuFonti = Object.keys(dati.fonti || {}).length > 1; $('#fFonteBox').hidden = !piuFonti; if (!piuFonti) { filtri.fonte = ''; $('#fFonte').value = ''; }
+    const box = $('#fSet'); box.textContent = '';
+    const sc = {}; dati.gare.forEach(g => g.settori.forEach(s => sc[s] = (sc[s] || 0) + 1));
+    for (const [s, n] of G.SETTORI) box.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(filtri.settori.includes(s)), 'data-s': s, onclick: () => toggleSettore(s) }, n, ' ', el('small', { text: String(sc[s] || 0) })));
+  }
+  function toggleSettore(s) { const i = filtri.settori.indexOf(s); i < 0 ? filtri.settori.push(s) : filtri.settori.splice(i, 1); store.set('settori', filtri.settori);
+    document.querySelectorAll('#fSet [data-s]').forEach(b => b.setAttribute('aria-pressed', String(filtri.settori.includes(b.dataset.s)))); renderList(); }
+  $('#fBtn').addEventListener('click', e => { const f = $('#filters'); f.hidden = !f.hidden; e.currentTarget.setAttribute('aria-expanded', String(!f.hidden)); });
+  $('#q').addEventListener('input', e => { filtri.q = e.target.value; renderList(); });
+  $('#fProv').addEventListener('change', e => { filtri.prov = e.target.value; renderList(); });
+  $('#fImp').addEventListener('change', e => { filtri.imp = e.target.value; renderList(); });
+  $('#fFonte').addEventListener('change', e => { filtri.fonte = e.target.value; renderList(); });
+  $('#fReset').addEventListener('click', () => { filtri.q = filtri.prov = filtri.imp = filtri.fonte = ''; filtri.settori = []; store.set('settori', []);
+    $('#q').value = ''; $('#fProv').value = ''; $('#fImp').value = ''; $('#fFonte').value = ''; buildFilters(); renderList(); });
+
+  // ---- età dei dati
+  function renderStatus() {
+    $('#regName').textContent = dati.nome; trasparenza(dati);
+    const upd = G.aggiornamento(dati), s = $('#stale'); s.textContent = '';
+    if (!Number.isFinite(upd)) { $('#upd').textContent = ''; s.hidden = true; return; }
+    const o = { timeZone: 'Europe/Rome' };
+    const d = new Intl.DateTimeFormat('it-IT', { ...o, day: 'numeric', month: 'long', year: 'numeric' }).format(upd), h = new Intl.DateTimeFormat('it-IT', { ...o, hour: '2-digit', minute: '2-digit' }).format(upd);
+    const nomi = Object.keys(dati.fonti).map(f => f.toUpperCase()).join(' e ');
+    $('#upd').textContent = `Dati ${nomi} aggiornati il ${d} alle ${h}`;
+    const giorni = Math.floor((Date.now() - upd) / 864e5);
+    s.hidden = Date.now() - upd <= 3 * 864e5;
+    if (!s.hidden) s.append(el('b', { text: 'Dati non aggiornati.' }), ` L'ultimo aggiornamento risale a ${giorni} giorni fa: scadenze, proroghe e nuove gare potrebbero mancare. Controlla l'avviso ufficiale.`);
+  }
+
+  // ---- schede
+  const hrefGara = (slug, g) => `#gara/${slug}/${encodeURIComponent(g.id)}`;
+  function fonteRiga(g) {
+    const box = el('p', { class: 'src' }, 'Fonte: ');
+    const l = [];
+    if (sicuro(g.ted?.url)) l.push(el('a', { href: g.ted.url, target: '_blank', rel: 'noopener', 'aria-label': 'Avviso TED ' + g.ted.numero + ' (si apre in una nuova scheda)' }, 'TED ' + g.ted.numero));
+    if (sicuro(g.anac?.url)) l.push(el('a', { href: g.anac.url, target: '_blank', rel: 'noopener', 'aria-label': 'Avviso ANAC (si apre in una nuova scheda)' }, 'ANAC'));
+    l.forEach((a, i) => { if (i) box.append(' · '); box.append(a); });
+    return box;
+  }
+  function card(g, slug) {
+    const pa = G.primaAperta(g, now); if (!pa) return null;
+    const n = G.giorni(pa.lotto.scad, now), fav = pref.some(p => G.trova([g], p.id));
+    const prov = (g.prov || []).map(p => p.nome); const luogo = prov.length > 2 ? prov.slice(0, 2).join(', ') + ' e altre' : prov.join(', ');
+    const tags = [];
+    if (eNuova(g, slug)) tags.push(el('span', { class: 'tag new', text: 'Nuova' }));
+    tags.push(el('span', { class: 'tag', text: settoreNome[g.settori[0]] + (g.settori.length > 1 ? ' +' + (g.settori.length - 1) : '') }));
+    const flags = [];
+    if (pa.lotto.tipo === 'domande') flags.push('Domande di partecipazione');
+    if (g.dps) flags.push('Sistema dinamico');
+    if (g.sospesa) flags.push('Sospesa');
+    if (g.modifica) flags.push(G.MODIFICHE[g.modifica] || 'Modificato');
+    if (pa.altre) flags.push(pa.altre === 1 ? 'Un\'altra scadenza' : pa.altre + ' altre scadenze');
+    const imp = G.importoBreve(g.importo, g.valuta);
+    return el('li', { class: 'card' },
+      el('a', { href: hrefGara(slug, g), 'data-id': g.id },
+        el('div', { class: 'ctop' }, el('span', { class: 'days' + (n <= 3 ? ' u' : ''), text: G.giorniTesto(n) }), tags, flags.map(f => el('span', { class: 'tag' + (f === 'Sospesa' ? ' warn' : ''), text: f }))),
+        el('h3', { class: 'ct', text: g.titolo || '(oggetto non indicato)' }),
+        el('p', { class: 'cm', text: [g.ente, luogo].filter(Boolean).join(' · ') }),
+        el('dl', { class: 'cf' },
+          el('div', {}, el('dt', { text: 'Scadenza' }), el('dd', { text: G.dataBreve(pa.lotto.scad, n > 300) })),
+          el('div', {}, el('dt', { text: 'Importo' }), el('dd', imp ? { text: imp } : { class: 'na', text: 'Importo non indicato' })))),
+      fonteRiga(g),
+      starBtn(g, slug, fav));
+  }
+  function starBtn(g, slug, fav) {
+    const b = el('button', { class: 'star', type: 'button', 'aria-pressed': String(fav), 'aria-label': 'Preferito: ' + (g.titolo || g.id).slice(0, 80) });
+    b.innerHTML = STAR; b.addEventListener('click', () => toggleFav(g, slug, b)); return b;
+  }
+  function toggleFav(g, slug, b) {
+    const i = pref.findIndex(p => p.id === g.id || (g.alias || []).includes(p.id));
+    if (i < 0) pref.push({ id: g.id, alias: g.alias || [g.id], r: slug, titolo: (g.titolo || '').slice(0, 200), url: sicuro(G.urlAvviso(g)) }); else pref.splice(i, 1);
+    store.set('preferiti', pref); const on = i < 0;
+    document.querySelectorAll(`a[data-id="${CSS.escape(g.id)}"]`).forEach(a => a.closest('li')?.querySelector('.star')?.setAttribute('aria-pressed', String(on)));
+    if (b) b.setAttribute('aria-pressed', String(on));
+    if (b && b.dataset.big) b.lastChild.textContent = on ? 'Nei preferiti' : 'Aggiungi ai preferiti';
+    renderFavN(); toast(on ? 'Aggiunta ai preferiti' : 'Tolta dai preferiti');
+  }
+  function renderFavN() { const n = $('#favN'); n.hidden = !pref.length; n.textContent = pref.length; }
+  function aperteOrdinate(gare) {
+    return gare.map(g => [g, G.primaAperta(g, now)]).filter(x => x[1]).sort((a, b) => G.istante(a[1].lotto.scad) - G.istante(b[1].lotto.scad)).map(x => x[0]);
+  }
+  function renderList() {
+    if (!dati) return; now = Date.now();
+    const aperte = aperteOrdinate(dati.gare), vis = G.filtra(aperte, filtri);
+    const ul = $('#cards'); ul.textContent = ''; const frag = document.createDocumentFragment();
+    vis.forEach(g => { const c = card(g, regione); if (c) frag.append(c); }); ul.append(frag);
+    const nuove = aperte.filter(g => eNuova(g, regione)).length;
+    $('#count').textContent = (vis.length === aperte.length ? `${aperte.length} gare aperte` : `${vis.length} di ${aperte.length} gare`) + (nuove ? ` · ${nuove} nuove` : '');
+    const e = $('#empty'); e.hidden = vis.length > 0; e.textContent = aperte.length ? 'Nessuna gara con questi filtri.' : 'Nessuna gara aperta in questa regione.';
+    const act = $('#active'); act.textContent = '';
+    const chip = (t, fn) => act.append(el('button', { type: 'button', class: 'chip', 'aria-label': 'Togli filtro: ' + t, onclick: fn, text: t }));
+    if (filtri.prov) chip($('#fProv').selectedOptions[0]?.textContent.replace(/ \(\d+\)$/, '') || filtri.prov, () => { filtri.prov = ''; $('#fProv').value = ''; renderList(); });
+    if (filtri.imp) chip($('#fImp').selectedOptions[0].textContent, () => { filtri.imp = ''; $('#fImp').value = ''; renderList(); });
+    if (filtri.fonte) chip('Fonte: ' + $('#fFonte').selectedOptions[0].textContent, () => { filtri.fonte = ''; $('#fFonte').value = ''; renderList(); });
+    filtri.settori.forEach(s => chip(settoreNome[s], () => toggleSettore(s)));
+  }
+
+  // ---- dettaglio
+  async function renderDetail(slug, id) {
+    const box = $('#detail'); box.textContent = ''; now = Date.now();
+    let d = null; try { d = await load(slug); } catch (e) {}
+    const g = d && G.trova(d.gare, id), pa = g && G.primaAperta(g, now);
+    if (!g || !pa) {
+      const num = /^ted:(.+)$/.exec(id);
+      box.append(el('h1', { id: 'h-gara', tabindex: '-1', text: g ? 'Termine scaduto' : d ? 'Gara non trovata' : 'Dati non disponibili' }),
+        el('p', { text: g ? 'Il termine di questa gara è passato dopo l\'ultimo aggiornamento.' : d ? 'La gara non è più nell\'elenco: il termine potrebbe essere scaduto o l\'avviso ritirato.' : 'Non riesco a caricare l\'elenco. Controlla la connessione e riprova.' }));
+      const url = g ? sicuro(G.urlAvviso(g)) : num ? 'https://ted.europa.eu/it/notice/-/detail/' + encodeURIComponent(num[1]) : null;
+      if (url) box.append(el('p', {}, el('a', { href: url, target: '_blank', rel: 'noopener', text: 'Apri l\'avviso ufficiale' })));
+      return;
+    }
+    const n = G.giorni(pa.lotto.scad, now), fav = pref.some(p => G.trova([g], p.id));
+    const tags = [el('span', { class: 'days' + (n <= 3 ? ' u' : ''), text: G.giorniTesto(n) })];
+    if (eNuova(g, slug)) tags.push(el('span', { class: 'tag new', text: 'Nuova' }));
+    if (pa.lotto.tipo === 'domande') tags.push(el('span', { class: 'tag', text: 'Domande di partecipazione' }));
+    if (g.dps) tags.push(el('span', { class: 'tag', text: 'Sistema dinamico' }));
+    if (g.sospesa) tags.push(el('span', { class: 'tag warn', text: 'Sospesa per ricorso' }));
+    if (g.modifica) tags.push(el('span', { class: 'tag', text: G.MODIFICHE[g.modifica] || 'Modificato' }));
+    if (G.AVVISI[g.avviso]) tags.push(el('span', { class: 'tag', text: G.AVVISI[g.avviso] }));
+    const kv = (dt, dd, w, small) => el('div', { class: w ? 'w' : null }, el('dt', { text: dt }), el('dd', {}, dd, small ? el('small', { text: small }) : null));
+    const altri = pa.altre ? `${pa.altre === 1 ? 'Un altro lotto scade' : 'Altri lotti scadono'} più avanti` : null;
+    const tipoScad = pa.lotto.tipo === 'domande' ? 'per le domande di partecipazione' : 'per le offerte';
+    box.append(
+      el('div', { class: 'dtags' }, tags),
+      el('div', { class: 'dhead' }, el('h1', { id: 'h-gara', tabindex: '-1', text: g.titolo || '(oggetto non indicato)' }), el('p', { text: [g.ente, g.citta].filter(Boolean).join(' · ') })),
+      el('dl', { class: 'kv' },
+        kv('Scadenza ' + tipoScad, G.dataLunga(pa.lotto.scad), true, altri),
+        kv('Importo stimato', G.importoPieno(g.importo, g.valuta) || 'Importo non indicato'),
+        kv('Settore', g.settori.map(s => settoreNome[s]).join(', ')),
+        kv('Provincia', (g.prov || []).map(p => p.nome).join(', ') || 'Non indicata'),
+        kv('Procedura', G.PROCEDURE[g.procedura] || 'Non indicata'),
+        kv('Contratto', (g.natura || []).map(x => G.NATURA[x] || x).join(', ') || 'Non indicato'),
+        kv('Pubblicato', g.pub ? G.dataLunga(g.pub) : 'Non indicato'),
+        kv('Fonte', G.fonteTesto(g)),
+        kv('Codici CPV', (g.cpv || []).join(', ') || 'Non indicati', true)),
+      el('div', { class: 'actions' },
+        (() => { const b = el('button', { class: 'btn', type: 'button', 'aria-pressed': String(fav), 'data-big': '1' }); b.innerHTML = STAR.replace('<svg', '<svg width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:1.8"'); b.append(el('span', { text: fav ? 'Nei preferiti' : 'Aggiungi ai preferiti' })); b.addEventListener('click', () => toggleFav(g, slug, b)); return b; })(),
+        el('button', { class: 'btn', type: 'button', text: 'Condividi', onclick: () => share(g, slug) }),
+        el('button', { class: 'btn', type: 'button', text: 'Aggiungi al calendario', onclick: () => calendario(g, pa.lotto) })));
+    if (g.descr) box.append(el('h2', { text: 'Descrizione' }), el('p', { class: 'desc', text: g.descr }));
+    if (g.lingua && g.lingua !== 'ita') box.append(el('p', { class: 'muted', text: 'Testo nella lingua originale dell\'avviso (' + (G.LINGUE[g.lingua] || g.lingua) + ').' }));
+    if (g.lotti.length > 1) {
+      const ul = el('ul', { class: 'lots' }); const LIM = 10;
+      const row = l => { const aperta = l.scad && G.istante(l.scad) > now, num = l.id ? l.id.replace(/^LOT-0*/, '') : '', tit = l.titolo && l.titolo !== num ? l.titolo : '';
+        return el('li', {}, el('span', { class: 'lt', text: (num ? 'Lotto ' + num + (tit ? ': ' : '') : '') + (tit || (num ? '' : 'Lotto')) }),
+          el('span', { class: 'ls' + (aperta ? '' : ' x'), text: l.scad ? G.dataBreve(l.scad, true) : '—' }),
+          el('span', { class: 'lm', text: [G.importoBreve(l.importo, g.valuta) || 'Importo non indicato', l.cig ? 'CIG ' + l.cig : null, aperta ? (l.tipo === 'domande' ? 'domande di partecipazione' : null) : 'termine scaduto'].filter(Boolean).join(' · ') })); };
+      g.lotti.slice(0, LIM).forEach(l => ul.append(row(l)));
+      box.append(el('h2', { text: `Lotti (${g.lotti.length})` }), ul);
+      if (g.lotti.length > LIM) { const more = el('button', { class: 'btn', type: 'button', text: `Mostra tutti i ${g.lotti.length} lotti` });
+        more.addEventListener('click', () => { g.lotti.slice(LIM).forEach(l => ul.append(row(l))); more.remove(); const t = ul.children[LIM]?.querySelector('.lt'); if (t) { t.tabIndex = -1; t.focus(); } });
+        box.append(el('p', {}, more)); }
+    }
+    const docs = [...new Set(g.lotti.map(l => sicuro(l.doc)).filter(Boolean))], invii = [...new Set(g.lotti.map(l => sicuro(l.invio)).filter(Boolean))].filter(u => !docs.includes(u));
+    const host = u => { try { return new URL(u).host; } catch (e) { return ''; } };
+    const links = el('ul', { class: 'links' });
+    if (sicuro(g.ted?.url)) links.append(el('li', {}, el('a', { class: 'pri', href: g.ted.url, target: '_blank', rel: 'noopener' }, 'Avviso ufficiale su TED', el('span', { text: g.ted.numero }))));
+    if (sicuro(g.anac?.url)) links.append(el('li', {}, el('a', { class: sicuro(g.ted?.url) ? null : 'pri', href: g.anac.url, target: '_blank', rel: 'noopener' }, 'Avviso su ANAC', el('span', { text: 'Pubblicità a valore legale' }))));
+    docs.slice(0, 3).forEach((u, i) => links.append(el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, docs.length > 1 ? `Documenti di gara (${i + 1})` : 'Documenti di gara', el('span', { text: host(u) })))));
+    invii.slice(0, 2).forEach(u => links.append(el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, 'Presentazione delle offerte', el('span', { text: host(u) })))));
+    box.append(el('h2', { text: 'Collegamenti' }), links,
+      el('div', { class: 'note' }, el('p', { text: 'Fa fede l\'avviso ufficiale. Ora della scadenza come dichiarata nell\'avviso.' }), el('p', { text: '© European Union, https://ted.europa.eu' })));
+  }
+  function shareUrl(g, slug) { return location.href.split('#')[0] + hrefGara(slug, g); }
+  async function share(g, slug) {
+    const url = shareUrl(g, slug), title = (g.titolo || '').slice(0, 120);
+    if (navigator.share) { try { await navigator.share({ title, text: title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); toast('Collegamento copiato'); } catch (e) { prompt('Copia il collegamento', url); }
+  }
+  function calendario(g, lotto) {
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const blob = new Blob([G.ics(g, lotto, sicuro(G.urlAvviso(g)) || '', stamp)], { type: 'text/calendar;charset=utf-8' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: 'scadenza-' + g.id.replace(/[^\w-]/g, '-') + '.ics' }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  let tt; function toast(t) { const n = $('#toast'); n.textContent = t; n.hidden = false; clearTimeout(tt); tt = setTimeout(() => n.hidden = true, 2200); }
+
+  // ---- preferiti
+  async function renderFav() {
+    const ul = $('#favCards'); ul.textContent = ''; now = Date.now();
+    const per = {}; for (const r of new Set(pref.map(p => p.r))) { try { per[r] = await load(r); } catch (e) { per[r] = null; } }
+    for (const p of pref) {
+      const g = per[p.r] && G.trova(per[p.r].gare, p.id), c = g && card(g, p.r);
+      if (c) { ul.append(c); continue; }
+      const url = sicuro(p.url);
+      ul.append(el('li', { class: 'card' }, el(url ? 'a' : 'div', url ? { href: url, target: '_blank', rel: 'noopener' } : { class: 'cl' },
+        el('div', { class: 'ctop' }, el('span', { class: 'days', text: per[p.r] ? 'Non più in elenco' : 'Dati non disponibili' })), el('h3', { class: 'ct', text: p.titolo || p.id }),
+        el('p', { class: 'cm', text: per[p.r] ? 'Termine scaduto o avviso ritirato. Apri l\'avviso ufficiale.' : 'Riprova più tardi.' })), starBtn({ id: p.id, alias: p.alias, titolo: p.titolo }, p.r, true)));
+    }
+    $('#favEmpty').hidden = pref.length > 0;
+  }
+  $('#wipe').addEventListener('click', () => { if (!confirm('Cancellare regione, settori, preferiti e gare viste da questo dispositivo?')) return;
+    try { Object.keys(localStorage).filter(k => k.startsWith('gare.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    pref = []; regione = null; dati = null; filtri.settori = []; renderFavN(); location.hash = '#avvio'; });
+
+  // ---- schede e indirizzi
+  const tabs = [...document.querySelectorAll('.tab')];
+  tabs.forEach((t, i) => { t.addEventListener('click', () => { location.hash = '#' + t.dataset.tab; });
+    t.addEventListener('keydown', e => { let n = null; if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length]; if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (e.key === 'Home') n = tabs[0]; if (e.key === 'End') n = tabs[tabs.length - 1]; if (n) { e.preventDefault(); n.focus(); location.hash = '#' + n.dataset.tab; } }); });
+  let lastCard = null, lastScroll = 0;
+  async function route() {
+    let h = location.hash.slice(1);
+    const m = /^gara\/([a-z-]+)\/(.+)$/.exec(h);
+    if (!regione && !m && h !== 'info') h = 'avvio';
+    const page = m ? 'gara' : ['avvio', 'gare', 'preferiti', 'info'].includes(h) ? h : 'gare';
+    if (!$('#p-gare').hidden && page === 'gara') { lastCard = document.activeElement?.closest?.('a[data-id]')?.dataset.id || null; lastScroll = scrollY; }
+    document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== 'p-' + page);
+    tabs.forEach(t => { const on = t.dataset.tab === (page === 'gara' || page === 'avvio' ? 'gare' : page); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    $('#backLink').href = regione ? '#gare' : '#avvio';
+    if (page === 'avvio') { buildAvvio(); scrollTo(0, 0); }
+    if (page === 'gare') {
+      if (!dati || dati.regione !== regione) await setRegione(regione); else renderList();
+      if (lastCard) { scrollTo(0, lastScroll); document.querySelector(`#cards a[data-id="${CSS.escape(lastCard)}"]`)?.focus({ preventScroll: true }); lastCard = null; }
+    }
+    if (page === 'gara') {
+      const slug = m[1]; let id; try { id = decodeURIComponent(m[2]); } catch (e) { id = m[2]; }
+      if (regioniValide.has(slug) && regione === slug && !dati) await setRegione(slug);
+      if (regioniValide.has(slug)) await renderDetail(slug, id); else { $('#detail').textContent = ''; $('#detail').append(el('h1', { id: 'h-gara', tabindex: '-1', text: 'Indirizzo non valido' })); }
+      scrollTo(0, 0); $('#h-gara')?.focus({ preventScroll: true });
+    }
+    if (page === 'preferiti') await renderFav();
+  }
+  window.addEventListener('hashchange', route);
+  renderFavN(); route();
+})();
+</script>
+</body>
+</html>

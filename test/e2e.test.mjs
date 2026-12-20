@@ -1,0 +1,261 @@
+// Prove end-to-end di index.html in Chromium con Playwright, sui dati costruiti da lib/server.mjs con avvisi reali.
+// Orologio fisso al 20/12/2026 alle 9:00 di Roma; font sostituiti: nessuna richiesta di rete.
+// Esecuzione: node --test e2e.test.mjs   (variabili facoltative: CHROME_PATH, PLAYWRIGHT_MODULE)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { startServer, NOW, datiDiProva } from './lib/server.mjs';
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+let server, browser;
+test.before(async () => {
+  server = await startServer();
+  browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+});
+test.after(async () => { await browser?.close(); await server?.close(); });
+
+const ER = JSON.parse(datiDiProva()['emilia-romagna.json']);
+
+/** contesto nuovo (localStorage vuoto), telefono da 375 px, ora fissa; restituisce la pagina */
+async function apri(t, { hash = '', width = 375, height = 812, scheme = 'light', ora = NOW, ctx: esistente } = {}) {
+  const ctx = esistente || await browser.newContext({ viewport: { width, height }, colorScheme: scheme, locale: 'it-IT', timezoneId: 'Europe/Rome', permissions: ['clipboard-read', 'clipboard-write'] });
+  if (!esistente) {
+    t.after(() => ctx.close());
+    await ctx.route('https://fonts.googleapis.com/**', r => r.fulfill({ contentType: 'text/css', body: '' }));
+  }
+  const p = await ctx.newPage(), errors = [];
+  await p.clock.setFixedTime(new Date(ora));
+  p.on('pageerror', e => errors.push(e.message));
+  t.after(() => assert.deepEqual(errors, [], 'errori JavaScript nella pagina'));
+  await p.goto(server.url + hash);
+  return { p, ctx };
+}
+const avvia = async (p, regione = 'emilia-romagna') => {
+  await p.waitForSelector('#p-avvio:not([hidden])');
+  await p.selectOption('#avvioRegione', regione); await p.click('#avvioForm [type=submit]');
+  await p.waitForSelector('#cards li');
+};
+const testi = (p, sel) => p.$$eval(sel, n => n.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+const ids = p => p.$$eval('#cards a[data-id]', n => n.map(a => a.dataset.id));
+
+test('primo avvio da tastiera; dalla seconda apertura l\'elenco compare senza altri tocchi', async t => {
+  server.setGuasto(); server.setDati();
+  const { p, ctx } = await apri(t);
+  await p.waitForSelector('#p-avvio:not([hidden])');
+  assert.equal(await p.$eval('#avvioRegione', s => s.value), 'emilia-romagna', 'regione predefinita');
+  // Tab fino al primo settore, Spazio per sceglierlo, poi fino al pulsante e Invio
+  for (let i = 0; i < 30 && !(await p.evaluate(() => document.activeElement.dataset?.s === 'lavori')); i++) await p.keyboard.press('Tab');
+  await p.keyboard.press('Space');
+  for (let i = 0; i < 30 && !(await p.evaluate(() => document.activeElement.matches('#avvioForm [type=submit]'))); i++) await p.keyboard.press('Tab');
+  await p.keyboard.press('Enter');
+  await p.waitForSelector('#cards li');
+  assert.match(await p.textContent('#count'), /^\d+ di \d+ gare$/, 'filtro di settore applicato');
+  assert.deepEqual(await testi(p, '#active .chip'), ['Lavori']);
+  assert.equal(await p.textContent('#regName'), 'Emilia-Romagna');
+  assert.equal(await p.textContent('#upd'), 'Dati TED aggiornati il 20 dicembre 2026 alle 06:20');
+  // seconda apertura: nuova scheda dello stesso browser
+  const { p: q } = await apri(t, { ctx });
+  await q.waitForSelector('#cards li', { timeout: 5000 });
+  assert.equal(await q.isHidden('#p-avvio'), true);
+  assert.deepEqual(await testi(q, '#active .chip'), ['Lavori'], 'settori ricordati');
+});
+
+test('elenco: dalla scadenza più vicina, conteggio coerente, gare scadute nascoste', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t); await avvia(p);
+  const aperte = await p.evaluate(gare => gare.filter(g => globalThis.GARE.primaAperta(g, Date.now())).length, ER.gare);
+  assert.equal(await p.textContent('#count'), `${aperte} gare aperte`);
+  assert.equal((await ids(p)).length, aperte);
+  const ordine = await p.evaluate(gare => { const G = globalThis.GARE; return [...document.querySelectorAll('#cards a[data-id]')].map(a => G.istante(G.primaAperta(gare.find(g => g.id === a.dataset.id), Date.now()).lotto.scad)); }, ER.gare);
+  assert.deepEqual(ordine, [...ordine].sort((a, b) => a - b));
+  const prima = await testi(p, '#cards li:first-child .ctop .days');
+  assert.deepEqual(prima, ['Domani']);
+  // il 21 dicembre alle 10:30 la gara 858789-2026 (scadenza 21/12 ore 10:00) è scaduta dopo l'ultimo aggiornamento
+  assert.ok((await ids(p)).includes('ted:858789-2026'));
+  const { p: dopo } = await apri(t, { ora: Date.UTC(2026, 11, 21, 9, 30) }); await avvia(dopo);
+  assert.ok(!(await ids(dopo)).includes('ted:858789-2026'));
+  const aperteDopo = await dopo.evaluate(gare => gare.filter(g => globalThis.GARE.primaAperta(g, Date.now())).length, ER.gare);
+  assert.ok(aperteDopo < aperte); assert.equal(await dopo.textContent('#count'), `${aperteDopo} gare aperte`);
+});
+
+test('scheda: oggetto, ente, importo, giorni, scadenza con ora, settore, provincia, fonte con link', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t); await avvia(p);
+  const card = p.locator('#cards li', { has: p.locator('a[data-id="ted:876278-2026"]') });
+  const s = (await card.innerText()).replace(/\s+/g, ' ');
+  assert.match(s, /45 giorni/); assert.match(s, /Verde, pulizie e ambiente/);
+  assert.match(s, /PROCEDURA DI GARA APERTA AI SENSI DELL’ART\. 71/);
+  assert.match(s, /PARMA INFRASTRUTTURE S\.P\.A · Parma/);
+  assert.match(s, /Scadenza 3 feb, 12:00/); assert.match(s, /Importo 1,48 mln €/);
+  assert.equal(await card.locator('.src a').getAttribute('href'), 'https://ted.europa.eu/it/notice/-/detail/876278-2026');
+  assert.equal(await card.locator('.src a').textContent(), 'TED 876278-2026');
+  const senza = p.locator('#cards li', { has: p.locator('a[data-id="ted:848312-2026"]') });
+  assert.match(await senza.textContent(), /Importo non indicato/);
+});
+
+test('filtri: provincia, fascia d\'importo, testo libero, settori', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t); await avvia(p);
+  const tutte = (await ids(p)).length;
+  await p.click('#fBtn');
+  await p.selectOption('#fProv', 'ITH52');
+  const parma = await ids(p);
+  assert.ok(parma.length > 0 && parma.length < tutte);
+  assert.ok(parma.every(id => ER.gare.find(g => g.id === id).prov.some(x => x.nuts === 'ITH52')));
+  await p.selectOption('#fImp', 'na');
+  assert.deepEqual(await ids(p), ['ted:848312-2026']);
+  await p.click('#active .chip >> text=Importo non indicato');
+  assert.deepEqual(await ids(p), parma);
+  await p.selectOption('#fProv', '');
+  await p.fill('#q', 'forli');
+  assert.ok((await ids(p)).includes('ted:858789-2026'));
+  await p.fill('#q', '');
+  await p.click('#fSet [data-s=informatica]');
+  assert.ok((await ids(p)).every(id => ER.gare.find(g => g.id === id).settori.includes('informatica')));
+  await p.click('#fReset');
+  assert.equal((await ids(p)).length, tutte);
+  assert.equal(await p.isHidden('#fFonteBox'), true, 'filtro per fonte nascosto con la sola fonte TED');
+});
+
+test('dettaglio: lotti, link, calendario, condivisione, ritorno all\'elenco', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t); await avvia(p);
+  await p.focus('#cards li:nth-child(2) a'); const id = await p.$eval('#cards li:nth-child(2) a', a => a.dataset.id);
+  await p.keyboard.press('Enter'); await p.waitForSelector('#p-gara:not([hidden])');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'h-gara');
+  await p.goBack(); await p.waitForSelector('#p-gare:not([hidden])');
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.id), id, 'il focus torna sulla gara di partenza');
+  // gara siciliana con 9 lotti, 8 scaduti: indirizzo condiviso, regione diversa da quella scelta
+  await p.evaluate(() => location.hash = '#gara/sicilia/ted%3A803764-2025'); await p.waitForSelector('.lots');
+  assert.equal(await p.$$eval('.lots li', n => n.length), 9);
+  assert.equal(await p.$$eval('.lots .ls.x', n => n.length), 8);
+  assert.match(await p.textContent('.kv'), /Scadenza per le offerte23 dicembre 2026 alle 13:00/);
+  assert.equal(await p.getAttribute('.links a.pri', 'href'), 'https://ted.europa.eu/it/notice/-/detail/803764-2025');
+  assert.ok((await p.$$eval('.links a', n => n.map(a => a.href))).every(h => /^https?:\/\//.test(h)));
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('text=Aggiungi al calendario')]);
+  assert.equal(dl.suggestedFilename(), 'scadenza-ted-803764-2025.ics');
+  const ics = await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8');
+  assert.match(ics, /DTSTART;TZID=Europe\/Rome:20261223T130000/);
+  await p.click('text=Condividi');
+  await p.waitForSelector('#toast:not([hidden])');
+  assert.equal(await p.evaluate(() => navigator.clipboard.readText()), server.url + '#gara/sicilia/ted%3A803764-2025');
+  // gara inesistente
+  await p.evaluate(() => location.hash = '#gara/lazio/ted%3A1-2026'); await p.waitForFunction(() => document.querySelector('#h-gara')?.textContent === 'Gara non trovata');
+  assert.equal(await p.getAttribute('#detail a', 'href'), 'https://ted.europa.eu/it/notice/-/detail/1-2026');
+});
+
+test('gare nuove dopo l\'ultima visita; preferiti salvati sul dispositivo', async t => {
+  server.setGuasto(); server.setDati();
+  const { p, ctx } = await apri(t); await avvia(p);
+  assert.equal(await p.$$eval('.tag.new', n => n.length), 0, 'alla prima visita nessuna gara è nuova');
+  // visita precedente senza due gare
+  await p.evaluate(() => { const k = 'gare.viste.emilia-romagna'; const v = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v.filter(x => x !== 'ted:876278-2026' && x !== 'ted:858789-2026'))); });
+  await p.click('#cards li:first-child .star');
+  const { p: q } = await apri(t, { ctx }); await q.waitForSelector('#cards li');
+  assert.equal(await q.$$eval('.tag.new', n => n.length), 2);
+  assert.match(await q.textContent('#count'), / · 2 nuove$/);
+  assert.equal(await q.textContent('#favN'), '1');
+  await q.click('#tab-preferiti'); await q.waitForSelector('#favCards li');
+  assert.equal(await q.$$eval('#favCards li', n => n.length), 1);
+  // dopo la scadenza il preferito resta, con il rimando all'avviso
+  const { p: r } = await apri(t, { ctx, ora: Date.UTC(2026, 11, 22), hash: '#preferiti' }); await r.waitForSelector('#favCards li');
+  assert.match(await r.textContent('#favCards li'), /Non più in elenco/);
+  assert.match(await r.getAttribute('#favCards li a', 'href'), /^https:\/\/ted\.europa\.eu\//);
+});
+
+test('dati più vecchi di tre giorni: avviso visibile', async t => {
+  server.setGuasto(); server.setDati({ aggiornato: '2026-12-16T05:00:00.000Z' });
+  const { p } = await apri(t); await avvia(p);
+  assert.equal(await p.isVisible('#stale'), true);
+  assert.match(await p.textContent('#stale'), /Dati non aggiornati\. L'ultimo aggiornamento risale a 4 giorni fa/);
+  server.setDati({ aggiornato: '2026-12-17T09:00:00.000Z' });
+  const { p: q } = await apri(t); await avvia(q);
+  assert.equal(await q.isHidden('#stale'), true, 'tre giorni esatti: nessun avviso');
+  server.setDati();
+});
+
+test('file dei dati non raggiungibile: messaggio e nuovo tentativo, pagina non vuota', async t => {
+  server.setDati(); server.setGuasto('emilia-romagna.json');
+  const { p } = await apri(t);
+  await p.waitForSelector('#p-avvio:not([hidden])'); await p.click('#avvioForm [type=submit]');
+  await p.waitForSelector('#loadErr:not([hidden])');
+  assert.match(await p.textContent('#loadErr'), /Non riesco a caricare l'elenco \(HTTP 500\)/);
+  assert.equal(await p.textContent('#regName'), 'Emilia-Romagna');
+  server.setGuasto();
+  await p.click('#retry'); await p.waitForSelector('#cards li');
+  assert.equal(await p.isHidden('#loadErr'), true);
+});
+
+test('testi e link dei dati non attendibili: niente HTML iniettato, solo http e https', async t => {
+  const ostile = { id: 'ted:999999-2026', alias: ['ted:999999-2026'], fonti: ['ted'], ted: { numero: '999999-2026', url: 'javascript:window.__x=1' },
+    titolo: '<img src=x onerror="window.__x=1">Gara ostile', ente: '<script>window.__x=1</script>', settori: ['altro'], luoghi: ['ITH55'], prov: [{ nuts: 'ITH55', nome: '<b>Bologna</b>' }],
+    descr: '<a href="javascript:window.__x=1">clic</a>', lotti: [{ scad: '2026-12-30T12:00', doc: 'javascript:window.__x=1', invio: 'data:text/html,x' }] };
+  server.setGuasto(); server.setDati({ extra: [ostile] });
+  const { p } = await apri(t); await avvia(p);
+  await p.fill('#q', 'ostile');
+  assert.equal((await ids(p)).length, 1);
+  await p.click('#cards li a'); await p.waitForSelector('#p-gara:not([hidden])');
+  assert.equal(await p.$$eval('img, #detail script, #cards script', n => n.length), 0);
+  assert.equal(await p.evaluate(() => window.__x), undefined);
+  assert.equal(await p.$$eval('a[href]', n => n.filter(a => !/^(https?:|#)/.test(a.getAttribute('href')) && !a.getAttribute('href').startsWith('data:image')).length), 0);
+  assert.match(await p.textContent('#h-gara'), /^<img src=x onerror="window.__x=1">Gara ostile$/);
+  server.setDati();
+});
+
+test('senza regione specificata e Trentino-Alto Adige', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t); await avvia(p, 'senza-regione');
+  assert.equal(await p.textContent('#regName'), 'Senza regione specificata');
+  assert.ok((await ids(p)).length >= 1);
+  await p.click('#fBtn');
+  assert.deepEqual(await p.$$eval('#fProv option', o => o.map(x => x.value)), ['', '-']);
+});
+
+/** rapporto di contrasto WCAG fra il colore del testo e lo sfondo effettivo, per ogni elemento con testo visibile */
+const CONTRASTO = () => {
+  const rgb = s => { const m = s.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const sfondo = el => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.a > 0.5) return c; } return rgb(getComputedStyle(document.documentElement).backgroundColor); };
+  const out = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden') continue;
+    const a = lum(rgb(cs.color)), b = lum(sfondo(el)); const r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const grande = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700);
+    if (r < (grande ? 3 : 4.5)) out.push(`${el.tagName}.${el.className} "${el.textContent.trim().slice(0, 30)}" ${r.toFixed(2)}`);
+  }
+  return out;
+};
+const PICCOLI = () => [...document.querySelectorAll('button, input, select, a.btn, .lnk, .src a, .links a, .tab, .radios label')]
+  .filter(e => e.offsetParent && e.getBoundingClientRect().height < 44 && !(e.type === 'radio'))
+  .map(e => `${e.tagName}#${e.id}.${e.className} ${Math.round(e.getBoundingClientRect().height)}px`);
+
+for (const scheme of ['light', 'dark']) {
+  test(`375 px, tema ${scheme === 'light' ? 'chiaro' : 'scuro'}: niente scorrimento orizzontale, controlli da 44 px, contrasto AA`, async t => {
+    server.setGuasto(); server.setDati();
+    const { p } = await apri(t, { scheme }); await avvia(p);
+    await p.evaluate(() => { const k = 'gare.viste.emilia-romagna'; localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).slice(3))); });
+    const { p: q } = await apri(t, { scheme, ctx: p.context() }); await q.waitForSelector('#cards li');
+    await q.click('#fBtn'); await q.click('#fSet [data-s=lavori]');
+    for (const pagina of ['elenco', 'dettaglio', 'info']) {
+      if (pagina === 'dettaglio') { await q.evaluate(() => location.hash = '#gara/sicilia/ted%3A803764-2025'); await q.waitForSelector('.lots'); }
+      if (pagina === 'info') { await q.click('#tab-info'); await q.waitForSelector('#p-info:not([hidden])'); }
+      assert.equal(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'scorrimento orizzontale: ' + pagina);
+      assert.deepEqual(await q.evaluate(PICCOLI), [], 'controlli sotto i 44 px: ' + pagina);
+      assert.deepEqual(await q.evaluate(CONTRASTO), [], 'contrasto insufficiente: ' + pagina);
+    }
+  });
+}
+
+test('schede con le frecce e tema scelto in Info', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t); await avvia(p);
+  await p.focus('#tab-gare'); await p.keyboard.press('ArrowRight');
+  assert.equal(await p.evaluate(() => location.hash), '#preferiti');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'tab-preferiti');
+  await p.keyboard.press('End'); assert.equal(await p.evaluate(() => location.hash), '#info');
+  await p.check('input[name=tema][value=dark]');
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark');
+  await p.reload(); await p.waitForSelector('#p-info:not([hidden])');
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark', 'tema ricordato');
+});

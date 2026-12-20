@@ -1,0 +1,124 @@
+{
+ "v": 2,
+ "fonti": {
+  "ted": {
+   "attiva": true,
+   "aggiornato": "2026-12-19T23:53:35.458Z",
+   "totale": 1443,
+   "stato": "ok"
+  },
+  "anac": {
+   "attiva": false
+  }
+ },
+ "query": {
+  "ted": "place-of-performance IN (ITA) AND form-type IN (competition) AND (deadline-receipt-tender-date-lot>=today() OR deadline-receipt-request-date-lot>=today()) AND NOT change-reason-code=cancel"
+ },
+ "regioni": {
+  "piemonte": {
+   "nome": "Piemonte",
+   "gare": 88,
+   "ted": 88
+  },
+  "valle-d-aosta": {
+   "nome": "Valle d'Aosta",
+   "gare": 12,
+   "ted": 12
+  },
+  "liguria": {
+   "nome": "Liguria",
+   "gare": 41,
+   "ted": 41
+  },
+  "lombardia": {
+   "nome": "Lombardia",
+   "gare": 161,
+   "ted": 161
+  },
+  "trentino-alto-adige": {
+   "nome": "Trentino-Alto Adige",
+   "gare": 49,
+   "ted": 49
+  },
+  "veneto": {
+   "nome": "Veneto",
+   "gare": 101,
+   "ted": 101
+  },
+  "friuli-venezia-giulia": {
+   "nome": "Friuli-Venezia Giulia",
+   "gare": 51,
+   "ted": 51
+  },
+  "emilia-romagna": {
+   "nome": "Emilia-Romagna",
+   "gare": 104,
+   "ted": 105
+  },
+  "toscana": {
+   "nome": "Toscana",
+   "gare": 86,
+   "ted": 86
+  },
+  "umbria": {
+   "nome": "Umbria",
+   "gare": 31,
+   "ted": 31
+  },
+  "marche": {
+   "nome": "Marche",
+   "gare": 42,
+   "ted": 42
+  },
+  "lazio": {
+   "nome": "Lazio",
+   "gare": 267,
+   "ted": 268
+  },
+  "abruzzo": {
+   "nome": "Abruzzo",
+   "gare": 54,
+   "ted": 54
+  },
+  "molise": {
+   "nome": "Molise",
+   "gare": 13,
+   "ted": 13
+  },
+  "campania": {
+   "nome": "Campania",
+   "gare": 111,
+   "ted": 111
+  },
+  "puglia": {
+   "nome": "Puglia",
+   "gare": 88,
+   "ted": 88
+  },
+  "basilicata": {
+   "nome": "Basilicata",
+   "gare": 12,
+   "ted": 12
+  },
+  "calabria": {
+   "nome": "Calabria",
+   "gare": 40,
+   "ted": 40
+  },
+  "sicilia": {
+   "nome": "Sicilia",
+   "gare": 90,
+   "ted": 90
+  },
+  "sardegna": {
+   "nome": "Sardegna",
+   "gare": 47,
+   "ted": 47
+  },
+  "senza-regione": {
+   "nome": "Senza regione specificata",
+   "gare": 55,
+   "ted": null
+  }
+ }
+}
