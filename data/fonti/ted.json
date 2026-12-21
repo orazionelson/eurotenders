@@ -1,7 +1,7 @@
 {
  "v": 2,
  "fonte": "ted",
- "aggiornato": "2026-12-21T23:26:31.737Z",
+ "aggiornato": "2026-12-21T23:55:59.757Z",
  "query": "(place-of-performance IN (ITA) OR (buyer-country IN (ITA) AND place-of-performance IN (anyw anyw-eea 00))) AND form-type IN (competition) AND (deadline-receipt-tender-date-lot>=today() OR deadline-receipt-request-date-lot>=today()) AND NOT change-reason-code=cancel",
  "totale": 1479,
  "conteggi": {
