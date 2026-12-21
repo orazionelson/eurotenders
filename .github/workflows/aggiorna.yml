@@ -39,11 +39,11 @@ jobs:
         continue-on-error: true
         run: node scripts/ted.mjs
 
-      # ANAC resta spenta finché la variabile del repository ANAC_ATTIVA non vale true (Settings → Secrets and variables
-      # → Actions → Variables). Spenta: nessuna richiesta ad ANAC e nessun dato ANAC nel sito.
+      # ANAC è attiva; si spegne creando la variabile del repository ANAC_ATTIVA con valore false (Settings → Secrets and
+      # variables → Actions → Variables). Spenta: nessuna richiesta ad ANAC e nessun dato ANAC nel sito.
       - name: Raccolta ANAC
         id: anac
-        if: github.event_name != 'push' && vars.ANAC_ATTIVA == 'true'
+        if: github.event_name != 'push' && vars.ANAC_ATTIVA != 'false'
         continue-on-error: true
         run: node scripts/anac.mjs
 
@@ -53,7 +53,7 @@ jobs:
         env:
           TED_ESITO: ${{ steps.ted.outcome }}
           ANAC_ESITO: ${{ steps.anac.outcome }}
-          ANAC_ATTIVA: ${{ vars.ANAC_ATTIVA == 'true' && 'true' || 'false' }}
+          ANAC_ATTIVA: ${{ vars.ANAC_ATTIVA != 'false' && 'true' || 'false' }}
         run: node scripts/unisci.mjs
 
       - name: Commit dei dati

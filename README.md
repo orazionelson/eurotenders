@@ -10,7 +10,7 @@ L'API di ricerca di TED (`api.ted.europa.eu`) non consente richieste dirette dal
 | --- | --- |
 | `index.html` | Pagina completa: HTML, CSS e JavaScript, senza framework né compilazione |
 | `scripts/ted.mjs` | Raccolta da TED: avvisi di gara in Italia, o di enti italiani senza luogo indicato, con almeno un termine non scaduto, esclusi gli annullamenti; scrive `data/fonti/ted.json` |
-| `scripts/anac.mjs` | Raccolta da ANAC, disattivata nel sito pubblico; scrive `data/fonti/anac.json` |
+| `scripts/anac.mjs` | Raccolta da ANAC; scrive `data/fonti/anac.json` |
 | `scripts/tabelle/` | Corrispondenze ufficiali fra nomi e codici (CPV, comuni → NUTS3) e lo script che le rigenera |
 | `scripts/unisci.mjs` | Unisce le fonti, elimina le gare scadute e scrive `data/<regione>.json` e `data/meta.json` |
 | `scripts/comune.mjs` | Regioni, province NUTS 2021, settori CPV e funzioni comuni |
@@ -57,7 +57,7 @@ Le prove end-to-end controllano il primo avvio e quelli successivi, i filtri, il
 
 ## ANAC
 
-La raccolta dalla Piattaforma di pubblicità a valore legale di ANAC è pronta ma resta disattivata finché non saranno chiarite le condizioni d'uso del servizio, per il quale non risulta una licenza. Si attiva creando la variabile del repository `ANAC_ATTIVA` con valore `true`; senza di essa il workflow non fa richieste ad ANAC e il sito non contiene dati ANAC.
+La raccolta dalla Piattaforma di pubblicità a valore legale di ANAC è attiva. La piattaforma non pubblica condizioni d'uso proprie; la pagina Copyright di ANAC (https://www.anticorruzione.it/copyright) mette a disposizione i dati del sito istituzionale con licenza CC BY 4.0. Si disattiva creando la variabile del repository `ANAC_ATTIVA` con valore `false`: il workflow non fa più richieste ad ANAC e il sito non contiene dati ANAC.
 
 Il servizio interrogato (`/api/v0/avvisi`) è interno e non documentato. Ogni esecuzione legge per data di pubblicazione, una richiesta dopo l'altra, i giorni nuovi fino a ieri e al massimo dieci giorni precedenti, finché non ha coperto gli ultimi tre mesi. Una rettifica sostituisce l'avviso con lo stesso `idAppalto`; gli avvisi non attivi o oscurati non entrano. Le schede che rimandano a un avviso TED già raccolto vengono fuse con esso; le schede P2 sono le gare sotto la soglia europea. Poiché ANAC indica CPV e luoghi per nome, la corrispondenza con i codici usa l'elenco CPV dell'Ufficio delle pubblicazioni dell'UE e l'elenco dei comuni dell'ISTAT, salvati in `scripts/tabelle/` e rigenerabili con `node scripts/tabelle/genera.mjs`.
 
