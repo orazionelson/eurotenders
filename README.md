@@ -1,4 +1,4 @@
-# tap4gare
+# eurotenders
 
 Pagina web per telefono che mostra le gare d'appalto ancora aperte nella regione scelta, ordinate per scadenza più vicina. Si apre dal browser, senza installazioni né account, ed è pensata per piccole imprese e professionisti. Nome provvisorio.
 
@@ -33,7 +33,7 @@ python3 -m http.server 8000 # poi aprire http://localhost:8000
 
 Per provare anche ANAC: `node scripts/anac.mjs`, poi `ANAC_ATTIVA=true node scripts/unisci.mjs`.
 
-Dietro un proxy aziendale Node usa il proxy di sistema soltanto con `NODE_USE_ENV_PROXY=1`. La variabile `TAP4GARE_DATI` indica una cartella dei dati diversa da `data/`.
+Dietro un proxy aziendale Node usa il proxy di sistema soltanto con `NODE_USE_ENV_PROXY=1`. La variabile `EUROTENDERS_DATI` indica una cartella dei dati diversa da `data/`.
 
 ## Prove
 

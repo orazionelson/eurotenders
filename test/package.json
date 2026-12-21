@@ -1,8 +1,8 @@
 {
-  "name": "tap4gare-test",
+  "name": "eurotenders-test",
   "private": true,
   "type": "module",
-  "description": "Prove unitarie ed end-to-end di tap4gare",
+  "description": "Prove unitarie ed end-to-end di eurotenders",
   "scripts": {
     "test": "node --test unit.test.mjs anac.test.mjs",
     "test:e2e": "node --test e2e.test.mjs",

@@ -235,7 +235,7 @@ export async function raccogli({ precedente = null, oggi = oggiRoma(), ...opz } 
 
 async function main() {
   const radice = path.resolve(dir, '..');
-  const file = path.join(process.env.TAP4GARE_DATI || path.join(radice, 'data'), 'fonti', 'anac.json');
+  const file = path.join(process.env.EUROTENDERS_DATI || path.join(radice, 'data'), 'fonti', 'anac.json');
   try {
     const out = await raccogli({ precedente: leggiJson(file) });
     scriviJson(file, out);

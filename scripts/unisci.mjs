@@ -83,7 +83,7 @@ export function costruisci({ ted, anac = null, tedEsito, anacEsito, metaPreceden
 
 async function main() {
   const radice = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const dir = process.env.TAP4GARE_DATI || path.join(radice, 'data');
+  const dir = process.env.EUROTENDERS_DATI || path.join(radice, 'data');
   try {
     const anacAttiva = process.env.ANAC_ATTIVA === 'true';
     const file = costruisci({

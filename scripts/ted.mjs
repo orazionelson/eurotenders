@@ -219,7 +219,7 @@ export async function raccogli({ precedente = null, tentativi = 3, attesaRipetiz
 
 async function main() {
   const radice = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const file = path.join(process.env.TAP4GARE_DATI || path.join(radice, 'data'), 'fonti', 'ted.json');
+  const file = path.join(process.env.EUROTENDERS_DATI || path.join(radice, 'data'), 'fonti', 'ted.json');
   const precedente = leggiJson(file);
   try {
     const out = await raccogli({ precedente });

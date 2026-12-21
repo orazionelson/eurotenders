@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Gare d'appalto pubbliche ancora aperte nella tua regione, dalla scadenza più vicina. Dati TED.">
-<title>tap4gare: gare d'appalto aperte</title>
+<title>eurotenders: gare d'appalto aperte</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315181c'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='19' font-weight='700' text-anchor='middle' fill='%237fe0cf'%3E4%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
@@ -166,7 +166,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#gare" id="brand" aria-label="tap4gare, elenco delle gare">tap<i>4</i>gare</a>
+  <a class="brand" href="#gare" id="brand" aria-label="eurotenders, elenco delle gare">euro<i>tenders</i></a>
   <div class="tablist" role="tablist" aria-label="Sezioni">
     <button class="tab" type="button" role="tab" id="tab-gare" aria-controls="p-gare" data-tab="gare">Gare</button>
     <button class="tab" type="button" role="tab" id="tab-preferiti" aria-controls="p-preferiti" data-tab="preferiti" tabindex="-1">Preferiti<span class="n" id="favN" hidden></span></button>
@@ -339,10 +339,10 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
       for (const ch of line) { const b = enc.encode(ch).length; if (bytes + b > 74) { out.push(cur); cur = ' '; bytes = 1; } cur += ch; bytes += b; }
       out.push(cur); return out.join('\r\n'); };
     const tipo = lotto.tipo === 'domande' ? 'domande di partecipazione' : 'offerte';
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//tap4gare//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//eurotenders//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
       'BEGIN:VTIMEZONE', 'TZID:Europe/Rome', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
       'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE',
-      'BEGIN:VEVENT', `UID:${g.id.replace(/[^\w-]/g, '-')}${lotto.id ? '-' + lotto.id : ''}@tap4gare`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Europe/Rome:${dt}`, 'DURATION:PT30M',
+      'BEGIN:VEVENT', `UID:${g.id.replace(/[^\w-]/g, '-')}${lotto.id ? '-' + lotto.id : ''}@eurotenders`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Europe/Rome:${dt}`, 'DURATION:PT30M',
       `SUMMARY:${esc('Scadenza ' + tipo + ': ' + g.titolo.slice(0, 120))}`,
       `DESCRIPTION:${esc((g.ente || '') + '\n' + url + '\nVerificare la scadenza sull\'avviso ufficiale.')}`, `URL:${url}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P1D', `DESCRIPTION:${esc('Domani scade: ' + g.titolo.slice(0, 80))}`, 'END:VALARM',

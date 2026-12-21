@@ -260,17 +260,17 @@ test('numero di gare anomalo rispetto all\'ultima raccolta valida', async () => 
 // ---------- guasto della raccolta: i file restano e la pagina continua ad avere dati
 
 test('guasto di TED: ted.json intatto; unisci pubblica gli ultimi dati validi segnalando l\'errore', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tap4gare-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eurotenders-'));
   const prima = { v: 2, fonte: 'ted', aggiornato: '2026-12-19T05:00:00.000Z', query: 'q', totale: 3, conteggi: { 'emilia-romagna': 1 },
     gare: [gara('876278-2026'), gara('832899-2026'), gara('803764-2025')] };
   scriviJson(path.join(dir, 'fonti', 'ted.json'), prima);
   const testoPrima = fs.readFileSync(path.join(dir, 'fonti', 'ted.json'), 'utf8');
   const stub = path.join(dir, 'stub.mjs');
   fs.writeFileSync(stub, 'globalThis.fetch = async () => ({ ok: false, status: 400, text: async () => "Bad Request" });');
-  const r = spawnSync(process.execPath, ['--import', 'file://' + stub, path.join(root, 'scripts', 'ted.mjs')], { env: { ...process.env, TAP4GARE_DATI: dir }, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['--import', 'file://' + stub, path.join(root, 'scripts', 'ted.mjs')], { env: { ...process.env, EUROTENDERS_DATI: dir }, encoding: 'utf8' });
   assert.equal(r.status, 1); assert.match(r.stdout, /::error::Raccolta TED non riuscita, restano i dati precedenti: TED ha risposto HTTP 400/);
   assert.equal(fs.readFileSync(path.join(dir, 'fonti', 'ted.json'), 'utf8'), testoPrima);
-  const u = spawnSync(process.execPath, [path.join(root, 'scripts', 'unisci.mjs')], { env: { ...process.env, TAP4GARE_DATI: dir, TED_ESITO: 'failure' }, encoding: 'utf8' });
+  const u = spawnSync(process.execPath, [path.join(root, 'scripts', 'unisci.mjs')], { env: { ...process.env, EUROTENDERS_DATI: dir, TED_ESITO: 'failure' }, encoding: 'utf8' });
   assert.equal(u.status, 0, u.stdout + u.stderr);
   const er = JSON.parse(fs.readFileSync(path.join(dir, 'emilia-romagna.json'), 'utf8'));
   assert.ok(er.gare.length >= 1); assert.equal(er.fonti.ted.stato, 'errore'); assert.equal(er.fonti.ted.aggiornato, prima.aggiornato);
@@ -281,8 +281,8 @@ test('guasto di TED: ted.json intatto; unisci pubblica gli ultimi dati validi se
 
 test('unione: senza ted.json nessun file; ANAC disattivata ignorata', () => {
   assert.throws(() => costruisci({ ted: null }), /manca data\/fonti\/ted.json/);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tap4gare-'));
-  const u = spawnSync(process.execPath, [path.join(root, 'scripts', 'unisci.mjs')], { env: { ...process.env, TAP4GARE_DATI: dir }, encoding: 'utf8' });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eurotenders-'));
+  const u = spawnSync(process.execPath, [path.join(root, 'scripts', 'unisci.mjs')], { env: { ...process.env, EUROTENDERS_DATI: dir }, encoding: 'utf8' });
   assert.equal(u.status, 1); assert.deepEqual(fs.readdirSync(dir), []);
   const t = { v: 2, fonte: 'ted', aggiornato: '2026-12-19T05:00:00Z', totale: 1, conteggi: {}, gare: [gara('876278-2026')] };
   const out = costruisci({ ted: t, anac: null, now: NOW });
@@ -373,7 +373,7 @@ test('file .ics: fuso di Roma, testo protetto, righe piegate a 75 byte', () => {
   const g = gara('876278-2026');
   const s = G.ics(g, g.lotti[0], g.ted.url, '20261220T080000Z');
   assert.ok(s.includes('\r\nDTSTART;TZID=Europe/Rome:20270203T120000\r\n'));
-  assert.ok(s.includes('UID:ted-876278-2026-LOT-0001@tap4gare'));
+  assert.ok(s.includes('UID:ted-876278-2026-LOT-0001@eurotenders'));
   assert.ok(s.split('\r\n').every(l => new TextEncoder().encode(l).length <= 75));
   const unito = s.replace(/\r\n /g, '');
   assert.match(unito, /SUMMARY:Scadenza offerte: PROCEDURA DI GARA APERTA AI SENSI DELL’ART\. 71 DEL D\.LGS\. 36\/2023 TRAMITE PIATTAFORMA TELEMATICA\\, PER/);

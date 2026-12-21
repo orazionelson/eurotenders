@@ -247,17 +247,17 @@ test('raccolta completa con ANAC simulato: giorni letti, gare scadute tolte, sta
 // ---------- servizio non raggiungibile, unione con ANAC attiva o spenta
 
 test('ANAC non raggiungibile: anac.json intatto; con ANAC attiva si pubblicano le ultime gare valide segnalando l\'errore', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tap4gare-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eurotenders-'));
   const gareAnac = anac.aggiorna([], TUTTI, OGGI);
   scriviJson(path.join(dir, 'fonti', 'anac.json'), { v: 2, fonte: 'anac', aggiornato: '2026-12-19T05:00:00.000Z', letti: { primo: '2026-12-01', ultimo: '2026-12-18' }, totale: gareAnac.length, gare: gareAnac });
   scriviJson(path.join(dir, 'fonti', 'ted.json'), { v: 2, fonte: 'ted', aggiornato: '2026-12-20T05:00:00.000Z', query: 'q', totale: 1, conteggi: {}, gare: [garaTed('876278-2026')] });
   const prima = fs.readFileSync(path.join(dir, 'fonti', 'anac.json'), 'utf8');
   const stub = path.join(dir, 'stub.mjs');
   fs.writeFileSync(stub, 'globalThis.fetch = async () => ({ ok: false, status: 403, text: async () => "Forbidden" });');
-  const r = spawnSync(process.execPath, ['--import', 'file://' + stub, path.join(root, 'scripts', 'anac.mjs')], { env: { ...process.env, TAP4GARE_DATI: dir }, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['--import', 'file://' + stub, path.join(root, 'scripts', 'anac.mjs')], { env: { ...process.env, EUROTENDERS_DATI: dir }, encoding: 'utf8' });
   assert.equal(r.status, 1); assert.match(r.stdout, /::error::Raccolta ANAC non riuscita, restano i dati precedenti: ANAC ha risposto HTTP 403/);
   assert.equal(fs.readFileSync(path.join(dir, 'fonti', 'anac.json'), 'utf8'), prima);
-  const u = spawnSync(process.execPath, [path.join(root, 'scripts', 'unisci.mjs')], { env: { ...process.env, TAP4GARE_DATI: dir, TED_ESITO: 'success', ANAC_ESITO: 'failure', ANAC_ATTIVA: 'true' }, encoding: 'utf8' });
+  const u = spawnSync(process.execPath, [path.join(root, 'scripts', 'unisci.mjs')], { env: { ...process.env, EUROTENDERS_DATI: dir, TED_ESITO: 'success', ANAC_ESITO: 'failure', ANAC_ATTIVA: 'true' }, encoding: 'utf8' });
   assert.equal(u.status, 0, u.stdout + u.stderr);
   const er = JSON.parse(fs.readFileSync(path.join(dir, 'emilia-romagna.json'), 'utf8'));
   assert.deepEqual(Object.keys(er.fonti), ['ted', 'anac']); assert.equal(er.fonti.anac.stato, 'errore'); assert.equal(er.fonti.ted.stato, 'ok');
@@ -265,7 +265,7 @@ test('ANAC non raggiungibile: anac.json intatto; con ANAC attiva si pubblicano l
   const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
   assert.equal(meta.fonti.anac.stato, 'errore'); assert.deepEqual(meta.fonti.anac.letti, { primo: '2026-12-01', ultimo: '2026-12-18' });
   // ANAC spenta: il file c'è ma non entra nei dati pubblicati
-  const s = spawnSync(process.execPath, [path.join(root, 'scripts', 'unisci.mjs')], { env: { ...process.env, TAP4GARE_DATI: dir, TED_ESITO: 'success', ANAC_ATTIVA: '' }, encoding: 'utf8' });
+  const s = spawnSync(process.execPath, [path.join(root, 'scripts', 'unisci.mjs')], { env: { ...process.env, EUROTENDERS_DATI: dir, TED_ESITO: 'success', ANAC_ATTIVA: '' }, encoding: 'utf8' });
   assert.equal(s.status, 0); assert.match(s.stdout, /ANAC disattivata/);
   const er2 = JSON.parse(fs.readFileSync(path.join(dir, 'emilia-romagna.json'), 'utf8'));
   assert.deepEqual(Object.keys(er2.fonti), ['ted']); assert.ok(er2.gare.every(g => g.fonti.join() === 'ted' && !g.anac));
