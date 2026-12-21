@@ -17,7 +17,7 @@
  "regioni": {
   "piemonte": {
    "nome": "Piemonte",
-   "gare": 88,
+   "gare": 80,
    "ted": 88
   },
   "valle-d-aosta": {
@@ -27,57 +27,57 @@
   },
   "liguria": {
    "nome": "Liguria",
-   "gare": 41,
+   "gare": 39,
    "ted": 41
   },
   "lombardia": {
    "nome": "Lombardia",
-   "gare": 161,
+   "gare": 157,
    "ted": 161
   },
   "trentino-alto-adige": {
    "nome": "Trentino-Alto Adige",
-   "gare": 49,
+   "gare": 46,
    "ted": 49
   },
   "veneto": {
    "nome": "Veneto",
-   "gare": 101,
+   "gare": 96,
    "ted": 101
   },
   "friuli-venezia-giulia": {
    "nome": "Friuli-Venezia Giulia",
-   "gare": 51,
+   "gare": 49,
    "ted": 51
   },
   "emilia-romagna": {
    "nome": "Emilia-Romagna",
-   "gare": 104,
+   "gare": 95,
    "ted": 105
   },
   "toscana": {
    "nome": "Toscana",
-   "gare": 86,
+   "gare": 75,
    "ted": 86
   },
   "umbria": {
    "nome": "Umbria",
-   "gare": 31,
+   "gare": 29,
    "ted": 31
   },
   "marche": {
    "nome": "Marche",
-   "gare": 42,
+   "gare": 37,
    "ted": 42
   },
   "lazio": {
    "nome": "Lazio",
-   "gare": 267,
+   "gare": 245,
    "ted": 268
   },
   "abruzzo": {
    "nome": "Abruzzo",
-   "gare": 54,
+   "gare": 49,
    "ted": 54
   },
   "molise": {
@@ -87,12 +87,12 @@
   },
   "campania": {
    "nome": "Campania",
-   "gare": 111,
+   "gare": 105,
    "ted": 111
   },
   "puglia": {
    "nome": "Puglia",
-   "gare": 88,
+   "gare": 81,
    "ted": 88
   },
   "basilicata": {
@@ -107,17 +107,17 @@
   },
   "sicilia": {
    "nome": "Sicilia",
-   "gare": 90,
+   "gare": 80,
    "ted": 90
   },
   "sardegna": {
    "nome": "Sardegna",
-   "gare": 47,
+   "gare": 41,
    "ted": 47
   },
   "senza-regione": {
    "nome": "Senza regione specificata",
-   "gare": 97,
+   "gare": 90,
    "ted": null
   }
  }
