@@ -116,6 +116,23 @@ test('filtri: provincia, fascia d\'importo, testo libero, settori', async t => {
   assert.ok((await ids(p)).every(id => ER.gare.find(g => g.id === id).settori.includes('informatica')));
   await p.click('#fReset');
   assert.equal((await ids(p)).length, tutte);
+  // estremi cronologici: scadenza fra il 5 e il 31 gennaio 2027, poi pubblicazione
+  assert.equal(await p.getAttribute('#fDal', 'min'), '2026-12-20', 'per la scadenza il calendario parte da oggi');
+  await p.fill('#fDal', '2027-01-05'); await p.fill('#fAl', '2027-01-31');
+  const gennaio = await ids(p);
+  assert.ok(gennaio.length > 0 && gennaio.length < tutte);
+  const primaScad = id => ER.gare.find(g => g.id === id).lotti.map(l => l.scad).filter(x => x >= '2026-12-20').sort()[0].slice(0, 10);
+  assert.ok(gennaio.every(id => primaScad(id) >= '2027-01-05' && primaScad(id) <= '2027-01-31'));
+  assert.match((await testi(p, '#active')).join(' '), /Scadenza dal 5 gen 2027 al 31 gen 2027/);
+  await p.selectOption('#fData', 'pub');
+  assert.equal(await p.getAttribute('#fDal', 'min'), '');
+  await p.fill('#fDal', '2026-12-01'); await p.fill('#fAl', '2026-12-10');
+  const pubblicate = await ids(p);
+  assert.ok(pubblicate.length > 0 && pubblicate.every(id => { const d = ER.gare.find(g => g.id === id).pub; return d >= '2026-12-01' && d <= '2026-12-10'; }));
+  await p.click('#active .chip >> text=Pubblicate dal 1 dic 2026 al 10 dic 2026');
+  assert.equal((await ids(p)).length, tutte); assert.equal(await p.inputValue('#fDal'), '');
+  await p.fill('#fAl', '2026-12-31'); await p.click('#fReset');
+  assert.equal((await ids(p)).length, tutte); assert.equal(await p.inputValue('#fData'), 'scad');
   assert.equal(await p.isHidden('#fFonteBox'), true, 'filtro per fonte nascosto con la sola fonte TED');
 });
 

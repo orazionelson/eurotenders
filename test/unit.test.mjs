@@ -361,6 +361,20 @@ test('filtri: testo senza accenti, provincia, fascia d\'importo, settori, fonte'
   assert.deepEqual(f({ fonte: 'anac' }), ['858789-2026']);
 });
 
+test('estremi cronologici: prima scadenza aperta o data di pubblicazione, estremi inclusi', () => {
+  const gare = ['876278-2026', '848312-2026', '832899-2026', '858789-2026'].map(gara);
+  // scadenze 3/2/2027, 29/1/2027, 5/1/2027, 21/12/2026; pubblicazione 17/12, 7/12, 1/12, 10/12/2026
+  const f = o => G.filtra(gare, { q: '', prov: '', imp: '', fonte: '', settori: [], data: 'scad', dal: '', al: '', now: NOW, ...o }).map(g => g.ted.numero);
+  assert.deepEqual(f({ dal: '2027-01-05', al: '2027-01-29' }), ['848312-2026', '832899-2026'], 'estremi inclusi');
+  assert.deepEqual(f({ dal: '2027-01-29', al: '2027-01-05' }), ['848312-2026', '832899-2026'], 'estremi invertiti');
+  assert.deepEqual(f({ al: '2026-12-31' }), ['858789-2026']);
+  assert.deepEqual(f({ dal: '2027-02-01' }), ['876278-2026']);
+  assert.deepEqual(f({ data: 'pub', dal: '2026-12-07', al: '2026-12-10' }), ['848312-2026', '858789-2026']);
+  assert.deepEqual(f({ data: 'pub', al: '2026-12-01' }), ['832899-2026']);
+  // la scadenza che conta è la prima ancora aperta: dopo il 21/12 alle 10 la gara 858789 non ha più termini aperti
+  assert.deepEqual(f({ al: '2026-12-31', now: Date.UTC(2026, 11, 21, 10, 0) }), []);
+});
+
 test('filtro per provincia: solo le province della regione mostrata', () => {
   const gare = ['809806-2026', '839947-2026', '858789-2026'].map(gara);     // Ravenna+Venezia; cinque regioni; Forlì-Cesena
   const f = o => G.filtra(gare, { q: '', prov: '', imp: '', fonte: '', settori: [], nuts: ['ITH5'], ...o }).map(g => g.ted.numero);

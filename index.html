@@ -56,7 +56,7 @@ main{max-width:760px;margin:0 auto;padding:16px 16px 48px}
 .lnk{all:unset;cursor:pointer;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
 .lnk:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 input,select{font:inherit;font-size:16px;color:inherit;background:var(--soft);border:1px solid var(--edge);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
-label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 4px}
+label.f,legend.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 4px}
 .muted{color:var(--muted);font-size:13px}
 .note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
 .note p{margin:0 0 6px}
@@ -86,6 +86,9 @@ legend{font:700 15px "Space Grotesk",sans-serif;margin-bottom:8px;padding:0}
 .count{margin:0 0 0 auto;font-size:13px;color:var(--muted);text-align:right}
 .filters{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;display:grid;gap:12px;grid-template-columns:1fr 1fr}
 .filters .full{grid-column:1/-1}
+.periodo{border:0;margin:0;padding:0;min-width:0;display:grid;gap:8px 12px;grid-template-columns:1fr 1fr}
+.periodo legend{padding:0;margin-bottom:4px}
+.periodo input[type=date]{min-width:0}
 @media(max-width:480px){.filters{grid-template-columns:1fr}}
 .active{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .active .chip{font-size:13px;padding:0 12px}
@@ -221,6 +224,13 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
         <option value="">Tutte le fonti</option><option value="ted">TED</option><option value="anac">ANAC</option><option value="entrambe">TED e ANAC</option></select></div>
       <div id="fSogliaBox" hidden><label class="f" for="fSoglia">Soglia europea</label><select id="fSoglia">
         <option value="">Sopra e sotto soglia</option><option value="sotto">Solo sotto soglia europea</option></select></div>
+      <fieldset class="full periodo">
+        <legend class="f">Estremi cronologici</legend>
+        <div class="full"><label class="f" for="fData">Data di riferimento</label><select id="fData">
+          <option value="scad">Scadenza</option><option value="pub">Pubblicazione</option></select></div>
+        <div><label class="f" for="fDal">Dal</label><input type="date" id="fDal"></div>
+        <div><label class="f" for="fAl">Al</label><input type="date" id="fAl"></div>
+      </fieldset>
       <div class="full"><span class="f" id="fSetL">Settori</span><div class="chips" id="fSet" role="group" aria-labelledby="fSetL"></div></div>
       <div class="full"><button class="lnk" id="fReset" type="button">Azzera i filtri</button></div>
     </div>
@@ -319,7 +329,8 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   /** province della gara che cadono nella zona (codici NUTS2 della regione); senza codici, tutte */
   function provIn(g, nuts) { return (g.prov || []).filter(p => !nuts || !nuts.length || nuts.some(n => p.nuts.startsWith(n))); }
   /** testo, provincia della regione ('-': nessuna provincia della regione), settori (almeno uno), fascia d'importo, fonte,
-      gare sotto soglia (schede ANAC P2); f.nuts: codici NUTS2 della regione mostrata */
+      gare sotto soglia (schede ANAC P2), estremi cronologici (f.data 'scad' o 'pub', f.dal e f.al "AAAA-MM-GG", inclusi,
+      scambiati se invertiti); f.nuts: codici NUTS2 della regione mostrata; f.now: istante per le scadenze aperte */
   function filtra(gare, f) {
     const q = norm(f.q).split(/\s+/).filter(Boolean);
     return gare.filter(g => {
@@ -330,6 +341,13 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
       else if (f.imp) { const [a, b] = f.imp.split('-').map(x => x === '' ? Infinity : +x); if (g.importo == null || g.importo < a || g.importo >= b) return false; }
       if (f.fonte === 'entrambe' ? g.fonti.length < 2 : f.fonte && !g.fonti.includes(f.fonte)) return false;
       if (f.soglia === 'sotto' && !g.sottoSoglia) return false;
+      if (f.dal || f.al) {
+        // scadenza: la prima ancora aperta, quella mostrata nella scheda; pubblicazione: data dell'avviso
+        const pa = f.data === 'pub' ? null : primaAperta(g, f.now ?? Date.now());
+        const d = f.data === 'pub' ? (g.pub || '') : pa ? pa.lotto.scad.slice(0, 10) : '';
+        const [a, b] = f.dal && f.al && f.dal > f.al ? [f.al, f.dal] : [f.dal, f.al];
+        if (!d || (a && d < a) || (b && d > b)) return false;
+      }
       if (q.length) { const h = g._h || (g._h = norm([g.titolo, g.descr, g.ente, g.citta, (g.cpv || []).join(' '), g.lotti.map(l => l.titolo || '').join(' ')].join(' ')));
         if (!q.every(w => h.includes(w))) return false; }
       return true;
@@ -387,7 +405,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   // ---- stato
   let regione = store.get('regione', null); if (!regioniValide.has(regione)) regione = null;
   let dati = null, now = Date.now();
-  const filtri = { q: '', prov: '', imp: '', fonte: '', soglia: '', settori: (store.get('settori', []) || []).filter(s => settoreNome[s]) };
+  const filtri = { q: '', prov: '', imp: '', fonte: '', soglia: '', data: 'scad', dal: '', al: '', settori: (store.get('settori', []) || []).filter(s => settoreNome[s]) };
   let pref = (store.get('preferiti', []) || []).filter(p => p && p.id && regioniValide.has(p.r));
   let viste = null;
   const cache = new Map();
@@ -472,8 +490,15 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   $('#fImp').addEventListener('change', e => { filtri.imp = e.target.value; renderList(); });
   $('#fFonte').addEventListener('change', e => { filtri.fonte = e.target.value; renderList(); });
   $('#fSoglia').addEventListener('change', e => { filtri.soglia = e.target.value; renderList(); });
-  $('#fReset').addEventListener('click', () => { filtri.q = filtri.prov = filtri.imp = filtri.fonte = filtri.soglia = ''; filtri.settori = []; store.set('settori', []);
-    $('#q').value = ''; $('#fProv').value = ''; $('#fImp').value = ''; $('#fFonte').value = ''; $('#fSoglia').value = ''; buildFilters(); renderList(); });
+  /** per la scadenza il calendario parte da oggi: le gare scadute non sono nell'elenco */
+  function limitiPeriodo() { const oggi = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(Date.now()); for (const id of ['#fDal', '#fAl']) $(id).min = filtri.data === 'scad' ? oggi : ''; }
+  $('#fData').addEventListener('change', e => { filtri.data = e.target.value; limitiPeriodo(); renderList(); });
+  $('#fDal').addEventListener('change', e => { filtri.dal = e.target.value; renderList(); });
+  $('#fAl').addEventListener('change', e => { filtri.al = e.target.value; renderList(); });
+  limitiPeriodo();
+  $('#fReset').addEventListener('click', () => { filtri.q = filtri.prov = filtri.imp = filtri.fonte = filtri.soglia = filtri.dal = filtri.al = ''; filtri.data = 'scad'; filtri.settori = []; store.set('settori', []);
+    $('#q').value = ''; $('#fProv').value = ''; $('#fImp').value = ''; $('#fFonte').value = ''; $('#fSoglia').value = ''; $('#fData').value = 'scad'; $('#fDal').value = ''; $('#fAl').value = '';
+    limitiPeriodo(); buildFilters(); renderList(); });
 
   // ---- età dei dati
   function renderStatus() {
@@ -545,7 +570,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   }
   function renderList() {
     if (!dati) return; now = Date.now();
-    const aperte = aperteOrdinate(dati.gare), vis = G.filtra(aperte, { ...filtri, nuts: dati.nuts });
+    const aperte = aperteOrdinate(dati.gare), vis = G.filtra(aperte, { ...filtri, nuts: dati.nuts, now });
     const ul = $('#cards'); ul.textContent = ''; const frag = document.createDocumentFragment();
     vis.forEach(g => { const c = card(g, regione, dati.nuts); if (c) frag.append(c); }); ul.append(frag);
     const nuove = aperte.filter(g => eNuova(g, regione)).length;
@@ -557,6 +582,11 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     if (filtri.imp) chip($('#fImp').selectedOptions[0].textContent, () => { filtri.imp = ''; $('#fImp').value = ''; renderList(); });
     if (filtri.fonte) chip('Fonte: ' + $('#fFonte').selectedOptions[0].textContent, () => { filtri.fonte = ''; $('#fFonte').value = ''; renderList(); });
     if (filtri.soglia) chip('Sotto soglia europea', () => { filtri.soglia = ''; $('#fSoglia').value = ''; renderList(); });
+    if (filtri.dal || filtri.al) {
+      const [a, b] = filtri.dal && filtri.al && filtri.dal > filtri.al ? [filtri.al, filtri.dal] : [filtri.dal, filtri.al];
+      chip((filtri.data === 'pub' ? 'Pubblicate' : 'Scadenza') + (a ? ' dal ' + G.dataBreve(a, true) : '') + (b ? ' al ' + G.dataBreve(b, true) : ''),
+        () => { filtri.dal = filtri.al = ''; $('#fDal').value = ''; $('#fAl').value = ''; renderList(); });
+    }
     filtri.settori.forEach(s => chip(settoreNome[s], () => toggleSettore(s)));
   }
 
