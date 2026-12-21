@@ -97,6 +97,9 @@ test('filtri: provincia, fascia d\'importo, testo libero, settori', async t => {
   const { p } = await apri(t); await avvia(p);
   const tutte = (await ids(p)).length;
   await p.click('#fBtn');
+  const opzioni = await p.$$eval('#fProv option', o => o.map(x => x.value).filter(v => v && v !== '-'));
+  assert.ok(opzioni.length >= 5 && opzioni.every(v => v.startsWith('ITH5')), 'solo province dell\'Emilia-Romagna: ' + opzioni.join(' '));
+  assert.ok(ER.gare.some(g => g.prov.some(x => !x.nuts.startsWith('ITH5'))), 'i dati di prova contengono gare su più regioni');
   await p.selectOption('#fProv', 'ITH52');
   const parma = await ids(p);
   assert.ok(parma.length > 0 && parma.length < tutte);

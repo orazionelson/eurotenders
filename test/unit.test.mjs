@@ -361,6 +361,18 @@ test('filtri: testo senza accenti, provincia, fascia d\'importo, settori, fonte'
   assert.deepEqual(f({ fonte: 'anac' }), ['858789-2026']);
 });
 
+test('filtro per provincia: solo le province della regione mostrata', () => {
+  const gare = ['809806-2026', '839947-2026', '858789-2026'].map(gara);     // Ravenna+Venezia; cinque regioni; Forlì-Cesena
+  const f = o => G.filtra(gare, { q: '', prov: '', imp: '', fonte: '', settori: [], nuts: ['ITH5'], ...o }).map(g => g.ted.numero);
+  assert.deepEqual(f({ prov: 'ITH57' }), ['809806-2026']);
+  assert.deepEqual(f({ prov: 'ITH36' }), [], 'Venezia non è una provincia dell\'Emilia-Romagna');
+  assert.deepEqual(G.provIn(gare[1], ['ITH5']).map(p => p.nuts), ['ITH54']);
+  assert.deepEqual(G.provIn(gare[1], []).length, 5, 'senza codici di regione: tutte');
+  // gara elencata in regione per un codice NUTS2 o NUTS1, senza province della regione: «Provincia non indicata»
+  const soloAltre = { ...gara('809806-2026'), prov: [{ nuts: 'ITH36', nome: 'Padova' }] };
+  assert.deepEqual(G.filtra([soloAltre, gare[2]], { q: '', prov: '-', imp: '', fonte: '', settori: [], nuts: ['ITH5'] }).map(g => g.prov[0].nuts), ['ITH36']);
+});
+
 test('gare nuove e ricerca per alias', () => {
   const g = { id: 'anac:X', alias: ['anac:X', 'ted:1-2026'] };
   assert.equal(G.nuova(g, null), false, 'alla prima visita nessuna gara è nuova');

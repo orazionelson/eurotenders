@@ -316,11 +316,15 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   }
   function importoPieno(v, cur) { return v == null ? null : eur2.format(v) + (cur && cur !== 'EUR' ? ' ' + cur : ' €'); }
   const norm = s => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  /** testo, provincia, settori (almeno uno), fascia d'importo, fonte, gare sotto soglia (schede ANAC P2) */
+  /** province della gara che cadono nella zona (codici NUTS2 della regione); senza codici, tutte */
+  function provIn(g, nuts) { return (g.prov || []).filter(p => !nuts || !nuts.length || nuts.some(n => p.nuts.startsWith(n))); }
+  /** testo, provincia della regione ('-': nessuna provincia della regione), settori (almeno uno), fascia d'importo, fonte,
+      gare sotto soglia (schede ANAC P2); f.nuts: codici NUTS2 della regione mostrata */
   function filtra(gare, f) {
     const q = norm(f.q).split(/\s+/).filter(Boolean);
     return gare.filter(g => {
-      if (f.prov === '-' ? g.prov && g.prov.length : f.prov && !(g.prov || []).some(p => p.nuts === f.prov)) return false;
+      const pr = provIn(g, f.nuts);
+      if (f.prov === '-' ? pr.length : f.prov && !pr.some(p => p.nuts === f.prov)) return false;
       if (f.settori && f.settori.length && !g.settori.some(s => f.settori.includes(s))) return false;
       if (f.imp === 'na') { if (g.importo != null) return false; }
       else if (f.imp) { const [a, b] = f.imp.split('-').map(x => x === '' ? Infinity : +x); if (g.importo == null || g.importo < a || g.importo >= b) return false; }
@@ -358,7 +362,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   function urlAvviso(g) { return g.ted?.url || g.anac?.url || null; }
   /** data più vecchia fra le fonti attive: misura l'età dei dati */
   function aggiornamento(d) { const t = Object.values(d.fonti || {}).map(f => Date.parse(f.aggiornato)).filter(Number.isFinite); return t.length ? Math.min(...t) : NaN; }
-  globalThis.GARE = { fonteTesto, trova, nuova, urlAvviso, aggiornamento, SETTORI, REGIONI, PROCEDURE, AVVISI, NATURA, MODIFICHE, LINGUE, istante, giorni, giorniTesto, primaAperta, dataBreve, dataLunga, importoBreve, importoPieno, filtra, ics, norm };
+  globalThis.GARE = { provIn, fonteTesto, trova, nuova, urlAvviso, aggiornamento, SETTORI, REGIONI, PROCEDURE, AVVISI, NATURA, MODIFICHE, LINGUE, istante, giorni, giorniTesto, primaAperta, dataBreve, dataLunga, importoBreve, importoPieno, filtra, ics, norm };
 })();
 </script>
 <script>
@@ -448,7 +452,8 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   // ---- filtri
   function buildFilters() {
     const counts = {}; let nessuna = 0;
-    for (const g of dati.gare) { if (!g.prov || !g.prov.length) nessuna++; for (const p of g.prov || []) (counts[p.nuts] ??= { nome: p.nome, n: 0 }).n++; }
+    // solo le province della regione scelta: una gara su più regioni non porta nel filtro le province delle altre
+    for (const g of dati.gare) { const pr = G.provIn(g, dati.nuts); if (!pr.length) nessuna++; for (const p of pr) (counts[p.nuts] ??= { nome: p.nome, n: 0 }).n++; }
     const sel = $('#fProv'); sel.textContent = ''; sel.append(el('option', { value: '', text: 'Tutte le province' }));
     Object.entries(counts).sort((a, b) => a[1].nome.localeCompare(b[1].nome, 'it')).forEach(([k, v]) => sel.append(el('option', { value: k, text: `${v.nome} (${v.n})` })));
     if (nessuna) sel.append(el('option', { value: '-', text: `Provincia non indicata (${nessuna})` }));
@@ -494,10 +499,11 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     l.forEach((a, i) => { if (i) box.append(' · '); box.append(a); });
     return box;
   }
-  function card(g, slug) {
+  /** nuts: codici NUTS2 della regione dell'elenco, per mettere prima le sue province */
+  function card(g, slug, nuts) {
     const pa = G.primaAperta(g, now); if (!pa) return null;
     const n = G.giorni(pa.lotto.scad, now), fav = pref.some(p => G.trova([g], p.id));
-    const prov = (g.prov || []).map(p => p.nome); const luogo = prov.length > 2 ? prov.slice(0, 2).join(', ') + ' e altre' : prov.join(', ');
+    const pr = G.provIn(g, nuts), prov = [...pr, ...(g.prov || []).filter(p => !pr.includes(p))].map(p => p.nome); const luogo = prov.length > 2 ? prov.slice(0, 2).join(', ') + ' e altre' : prov.join(', ');
     const tags = [];
     if (eNuova(g, slug)) tags.push(el('span', { class: 'tag new', text: 'Nuova' }));
     tags.push(el('span', { class: 'tag', text: settoreNome[g.settori[0]] + (g.settori.length > 1 ? ' +' + (g.settori.length - 1) : '') }));
@@ -539,9 +545,9 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   }
   function renderList() {
     if (!dati) return; now = Date.now();
-    const aperte = aperteOrdinate(dati.gare), vis = G.filtra(aperte, filtri);
+    const aperte = aperteOrdinate(dati.gare), vis = G.filtra(aperte, { ...filtri, nuts: dati.nuts });
     const ul = $('#cards'); ul.textContent = ''; const frag = document.createDocumentFragment();
-    vis.forEach(g => { const c = card(g, regione); if (c) frag.append(c); }); ul.append(frag);
+    vis.forEach(g => { const c = card(g, regione, dati.nuts); if (c) frag.append(c); }); ul.append(frag);
     const nuove = aperte.filter(g => eNuova(g, regione)).length;
     $('#count').textContent = (vis.length === aperte.length ? `${aperte.length} gare aperte` : `${vis.length} di ${aperte.length} gare`) + (nuove ? ` · ${nuove} nuove` : '');
     const e = $('#empty'); e.hidden = vis.length > 0; e.textContent = aperte.length ? 'Nessuna gara con questi filtri.' : 'Nessuna gara aperta in questa regione.';
@@ -643,7 +649,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     const ul = $('#favCards'); ul.textContent = ''; now = Date.now();
     const per = {}; for (const r of new Set(pref.map(p => p.r))) { try { per[r] = await load(r); } catch (e) { per[r] = null; } }
     for (const p of pref) {
-      const g = per[p.r] && G.trova(per[p.r].gare, p.id), c = g && card(g, p.r);
+      const g = per[p.r] && G.trova(per[p.r].gare, p.id), c = g && card(g, p.r, per[p.r].nuts);
       if (c) { ul.append(c); continue; }
       const url = sicuro(p.url);
       ul.append(el('li', { class: 'card' }, el(url ? 'a' : 'div', url ? { href: url, target: '_blank', rel: 'noopener' } : { class: 'cl' },
