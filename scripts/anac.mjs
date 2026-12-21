@@ -23,6 +23,9 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const tabella = nome => JSON.parse(fs.readFileSync(path.join(dir, 'tabelle', nome), 'utf8')).voci;
 const CPV = tabella('cpv.json'), COMUNI = tabella('comuni.json');
 const NOMI_PROVINCE = new Map(Object.entries(PROVINCE).flatMap(([k, v]) => [[chiave(v), k], ...v.split('/').map(p => [chiave(p), k])]));
+// denominazioni ufficiali ISTAT che differiscono dal nome breve della tabella PROVINCE
+for (const [nome, k] of [["Reggio nell'Emilia", 'ITH53'], ['Reggio di Calabria', 'ITF65'], ['Bolzano/Bozen', 'ITH10'],
+  ["Valle d'Aosta/Vallée d'Aoste", 'ITC20'], ['Forli-Cesena', 'ITH58']]) NOMI_PROVINCE.set(chiave(nome), k);
 const NOMI_REGIONI = new Map(REGIONI.flatMap(([, nome, nuts]) => [[chiave(nome), nuts], ...nome.split(/[/-]/).map(p => [chiave(p), nuts])]));
 
 const PROCEDURE = { APERTA: 'open', RISTRETTA: 'restricted', NEGOZIATACONPREVIAINDIZIONEDIGARACOMPETITIVACONNEGOZIAZIONE: 'neg-w-call',

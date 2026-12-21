@@ -126,6 +126,8 @@ test('luogo: provincia, comune se manca, ITALIA o nulla → senza regione, mai d
   const ignoti = new Set(); anac.luogo({ luogo_nuts: 'Atlantide' }, ignoti); assert.deepEqual([...ignoti], ['luogo_nuts: Atlantide']);
   // all'estero: il lotto non ha un luogo italiano; la gara solo estera è esclusa, come in TED
   const est = new Set(); assert.deepEqual(anac.luogo({ luogo_nuts: 'Paris', luogo_istat: 'Stato Estero' }, est), [anac.ESTERO]); assert.equal(est.size, 0);
+  assert.deepEqual(anac.luogo({ luogo_nuts: "Reggio nell'Emilia" }), ['ITH53'], 'denominazione ufficiale ISTAT');
+  assert.deepEqual(anac.luogo({ luogo_nuts: 'Reggio di Calabria' }), ['ITF65']);
   const estera = scheda('1bc34b98'); for (const l of lotti(estera)) { l.luogo_nuts = 'Paris'; l.luogo_istat = 'Stato Estero'; }
   assert.equal(anac.normalizza(estera), null);
   const mista = scheda('ac54ac1a'); lotti(mista)[0].luogo_istat = 'Stato Estero'; delete lotti(mista)[0].luogo_nuts;
