@@ -38,6 +38,13 @@ export async function startServer() {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       return res.end(fs.readFileSync(path.join(root, 'index.html')));
     }
+    // libreria della mappa e confini provinciali: file statici del repository
+    const st = /^\/(vendor\/leaflet\/leaflet\.(?:js|css)|data\/confini\/[a-z-]+\.json)$/.exec(p);
+    if (st && !guasti.has(st[1])) {
+      const f = path.join(root, st[1]);
+      if (fs.existsSync(f)) { res.writeHead(200, { 'content-type': { js: 'text/javascript', css: 'text/css', json: 'application/json' }[f.split('.').pop()] }); return res.end(fs.readFileSync(f)); }
+    }
+    if (st) { res.writeHead(st && guasti.has(st[1]) ? 500 : 404); return res.end(); }
     const m = /^\/data\/([a-z-]+\.json)$/.exec(p);
     if (m && guasti.has(m[1])) { res.writeHead(500); return res.end('errore'); }
     if (m && file[m[1]]) { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(file[m[1]]); }

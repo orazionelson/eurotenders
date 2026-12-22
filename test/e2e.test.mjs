@@ -16,11 +16,14 @@ test.after(async () => { await browser?.close(); await server?.close(); });
 const ER = JSON.parse(datiDiProva()['emilia-romagna.json']);
 
 /** contesto nuovo (localStorage vuoto), telefono da 375 px, ora fissa; restituisce la pagina */
+const TESSERA = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 async function apri(t, { hash = '', width = 375, height = 812, scheme = 'light', ora = NOW, ctx: esistente } = {}) {
   const ctx = esistente || await browser.newContext({ viewport: { width, height }, colorScheme: scheme, locale: 'it-IT', timezoneId: 'Europe/Rome', permissions: ['clipboard-read', 'clipboard-write'] });
   if (!esistente) {
     t.after(() => ctx.close());
     await ctx.route('https://fonts.googleapis.com/**', r => r.fulfill({ contentType: 'text/css', body: '' }));
+    // tessere di OpenStreetMap: nessuna richiesta di rete, si risponde con un'immagine vuota
+    await ctx.route('https://tile.openstreetmap.org/**', r => r.fulfill({ contentType: 'image/png', body: TESSERA }));
   }
   const p = await ctx.newPage(), errors = [];
   await p.clock.setFixedTime(new Date(ora));
@@ -278,6 +281,62 @@ test('schede con le frecce e tema scelto in Info', async t => {
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark');
   await p.reload(); await p.waitForSelector('#p-info:not([hidden])');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark', 'tema ricordato');
+});
+
+test('mappa: province colorate su OpenStreetMap, numeri coerenti con i filtri, scelta di una provincia', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t); await avvia(p);
+  const tutte = (await ids(p)).length;
+  const tessere = []; p.on('request', r => r.url().startsWith('https://tile.openstreetmap.org/') && tessere.push(r.url()));
+  assert.equal(await p.isHidden('#mapBox'), true);
+  await p.click('.vista [data-vista=mappa]');
+  await p.waitForSelector('#map path.prov'); await p.waitForSelector('.leaflet-tooltip.mapNum');
+  assert.equal(await p.isHidden('#cards'), true); assert.equal(await p.getAttribute('.vista [data-vista=mappa]', 'aria-pressed'), 'true');
+  assert.equal(await p.locator('#map path.prov').count(), 9, 'nove province dell\'Emilia-Romagna');
+  assert.ok(tessere.length > 0, 'tessere richieste a OpenStreetMap');
+  assert.match(await p.innerText('.leaflet-control-attribution'), /OpenStreetMap.*ISTAT/s);
+  // numeri delle province uguali ai conteggi dei dati
+  const attesi = {}; for (const g of ER.gare.filter(g => g.lotti.some(l => l.scad >= '2026-12-20T09:01'))) for (const x of g.prov.filter(x => x.nuts.startsWith('ITH5'))) attesi[x.nome] = (attesi[x.nome] || 0) + 1;
+  const voci = Object.fromEntries((await p.$$eval('#provList button', b => b.map(x => [x.firstChild.textContent.trim(), +x.querySelector('small').textContent]))));
+  delete voci['Provincia non indicata']; assert.deepEqual(voci, attesi);
+  assert.equal((await testi(p, '.leaflet-tooltip.mapNum')).map(Number).sort((a, b) => a - b).join(), [...Object.values(attesi), ...Array(9 - Object.keys(attesi).length).fill(0)].sort((a, b) => a - b).join());
+  const max = Math.max(...Object.values(attesi));
+  assert.equal(await p.locator('#map path.prov.c5').count(), Object.values(attesi).filter(n => n === max).length, 'la provincia con più gare ha il colore più intenso');
+  // un filtro cambia i numeri
+  await p.click('#fBtn'); await p.click('#fSet [data-s=lavori]');
+  const conLavori = await p.$$eval('#provList button small', n => n.reduce((s, x) => s + +x.textContent, 0));
+  assert.ok(conLavori < Object.values(attesi).reduce((a, b) => a + b, 0));
+  await p.click('#fReset'); await p.click('#fBtn');
+  // tocco su una provincia: scheda con il numero e passaggio all'elenco filtrato
+  await p.locator('#map path.prov.c5').first().click();
+  await p.waitForSelector('.leaflet-popup-content button');
+  assert.match(await p.innerText('.leaflet-popup-content'), /Bologna\s+\d+ gare aperte con i filtri attivi/);
+  await p.click('.leaflet-popup-content button');
+  assert.equal(await p.isVisible('#cards'), true); assert.equal(await p.getAttribute('.vista [data-vista=elenco]', 'aria-pressed'), 'true');
+  const bologna = await ids(p);
+  assert.ok(bologna.length === attesi.Bologna && bologna.every(id => ER.gare.find(g => g.id === id).prov.some(x => x.nuts === 'ITH55')));
+  assert.match((await testi(p, '#active')).join(' '), /Bologna/);
+  // elenco delle province sotto la mappa, da tastiera
+  await p.click('#active .chip >> text=Bologna'); assert.equal((await ids(p)).length, tutte);
+  await p.click('.vista [data-vista=mappa]'); await p.waitForSelector('#provList button');
+  await p.focus('#provList button >> text=Parma'); await p.keyboard.press('Enter');
+  assert.ok((await ids(p)).every(id => ER.gare.find(g => g.id === id).prov.some(x => x.nuts === 'ITH52')));
+  // la vista scelta resta alla riapertura
+  await p.click('.vista [data-vista=mappa]'); await p.reload(); await p.waitForSelector('#map path.prov');
+  assert.equal(await p.isHidden('#cards'), true);
+  await p.click('.vista [data-vista=elenco]');
+});
+
+test('mappa non disponibile: messaggio, l\'elenco delle province funziona', async t => {
+  server.setDati(); server.setGuasto('vendor/leaflet/leaflet.js');
+  t.after(() => server.setGuasto());
+  const { p } = await apri(t); await avvia(p);
+  await p.click('.vista [data-vista=mappa]');
+  await p.waitForSelector('#mapErr:not([hidden])');
+  assert.match(await p.innerText('#mapErr'), /Mappa non disponibile.*province qui sotto/);
+  assert.equal(await p.isHidden('#map'), true);
+  await p.click('#provList button >> text=Parma');
+  assert.ok((await ids(p)).length > 0); assert.equal(await p.isVisible('#cards'), true);
 });
 
 test('ANAC attiva: fonti e soglia nei filtri, collegamenti a entrambe, avviso di trasparenza; spenta: nessuna traccia', async t => {

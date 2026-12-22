@@ -9,7 +9,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as ted from '../scripts/ted.mjs';
 import { costruisci, ripartisci, unisciFonti, oggiRoma, statoFonte } from '../scripts/unisci.mjs';
-import { testo, link, importo, regioniDa, settoriDa, scriviJson, ErroreRaccolta } from '../scripts/comune.mjs';
+import { testo, link, importo, regioniDa, settoriDa, scriviJson, ErroreRaccolta, REGIONI, PROVINCE } from '../scripts/comune.mjs';
+import { daUtm32, semplifica, area } from '../scripts/tabelle/confini.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
@@ -373,6 +374,40 @@ test('estremi cronologici: prima scadenza aperta o data di pubblicazione, estrem
   assert.deepEqual(f({ data: 'pub', al: '2026-12-01' }), ['832899-2026']);
   // la scadenza che conta è la prima ancora aperta: dopo il 21/12 alle 10 la gara 858789 non ha più termini aperti
   assert.deepEqual(f({ al: '2026-12-31', now: Date.UTC(2026, 11, 21, 10, 0) }), []);
+});
+
+test('mappa: gare per provincia della regione e classi di colore', () => {
+  const gare = ['809806-2026', '839947-2026', '858789-2026', '876278-2026'].map(gara);   // Ravenna+Venezia; cinque regioni; Forlì-Cesena; Parma
+  const senzaProv = { ...gara('858789-2026'), prov: [{ nuts: 'ITH36', nome: 'Padova' }] };
+  const { conteggi, senza } = G.perProvincia([...gare, senzaProv], ['ITH5']);
+  assert.deepEqual(conteggi, { ITH57: 1, ITH54: 1, ITH58: 1, ITH52: 1 }, 'Venezia e le province delle altre regioni non contano');
+  assert.equal(senza, 1);
+  assert.deepEqual([0, 1, 2, 3, 7, 10].map(n => G.classe(n, 10)), [0, 1, 1, 2, 4, 5]);
+  assert.deepEqual([1, 2].map(n => G.classe(n, 2)), [3, 5], 'con due valori le classi restano distinte');
+  assert.equal(G.classe(3, 0), 0);
+});
+
+test('confini provinciali: tutte le province NUTS3, ciascuna nella sua regione, coordinate in Italia', () => {
+  const [lon, lat] = daUtm32([500000, 4982950.4]);
+  assert.ok(Math.abs(lon - 9) < 1e-9 && Math.abs(lat - 45) < 1e-5, 'meridiano centrale del fuso 32 a 45° di latitudine');
+  const quadrato = [[0, 0], [0, 1000], [1, 1001], [0, 2000], [2000, 2000], [2000, 0], [0, 0]];
+  assert.deepEqual(semplifica(quadrato, 50), [[0, 0], [0, 2000], [2000, 2000], [2000, 0], [0, 0]]);
+  assert.ok(area(quadrato) < 0, 'anello orario: area negativa');
+  const viste = new Set();
+  for (const [slug, , nuts] of REGIONI) {
+    const fc = JSON.parse(fs.readFileSync(path.join(root, 'data', 'confini', slug + '.json'), 'utf8'));
+    const attese = Object.keys(PROVINCE).filter(k => nuts.some(n => k.startsWith(n))).sort();
+    assert.deepEqual(fc.features.map(f => f.properties.nuts), attese, slug);
+    for (const f of fc.features) {
+      viste.add(f.properties.nuts); assert.equal(f.properties.nome, PROVINCE[f.properties.nuts]);
+      assert.equal(f.geometry.type, 'MultiPolygon'); assert.ok(f.geometry.coordinates.length > 0, f.properties.nome);
+      for (const poly of f.geometry.coordinates) for (const r of poly) {
+        assert.ok(r.length >= 4); assert.deepEqual(r[0], r.at(-1), 'anello chiuso');
+        for (const [x, y] of r) assert.ok(x > 6.5 && x < 18.6 && y > 35.4 && y < 47.1, `${f.properties.nome}: ${x},${y}`);
+      }
+    }
+  }
+  assert.equal(viste.size, Object.keys(PROVINCE).length);
 });
 
 test('filtro per provincia: solo le province della regione mostrata', () => {

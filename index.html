@@ -90,6 +90,39 @@ legend{font:700 15px "Space Grotesk",sans-serif;margin-bottom:8px;padding:0}
 .periodo legend{padding:0;margin-bottom:4px}
 .periodo input[type=date]{min-width:0}
 @media(max-width:480px){.filters{grid-template-columns:1fr}}
+.frow{flex-wrap:wrap}
+.vista{display:inline-flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden;flex:none}
+.vista button{min-height:44px;padding:0 14px;border:0;background:var(--bg);color:inherit;font:600 14px Inter,sans-serif;cursor:pointer}
+.vista button+button{border-left:1px solid var(--edge)}
+.vista button[aria-pressed=true]{background:var(--accSoft);color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+#map{height:clamp(320px,58vh,560px);margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);z-index:0}
+.maperr{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.legenda{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0 0;font-size:12px;color:var(--muted)}
+.legenda i{display:inline-block;width:18px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--acc);border:1px solid var(--acc)}
+.provList{margin:4px 0 8px;padding:0;list-style:none}
+.provList .chip small{font-weight:700;color:var(--acc)}
+.provList .chip[aria-current=true]{background:var(--accSoft);border-color:var(--acc)}
+#mapBox h2.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 6px}
+/* province colorate per numero di gare: la classe c0…c5 dà l'intensità */
+.prov{fill:var(--acc);stroke:var(--acc);stroke-width:1.2;stroke-opacity:.9}
+.prov.c0{fill-opacity:0}.prov.c1{fill-opacity:.12}.prov.c2{fill-opacity:.26}.prov.c3{fill-opacity:.4}.prov.c4{fill-opacity:.55}.prov.c5{fill-opacity:.7}
+.prov.sel{stroke-width:3.5;stroke-opacity:1}
+.legenda .c0{opacity:1;background:transparent}.legenda .c1{opacity:.12}.legenda .c2{opacity:.26}.legenda .c3{opacity:.4}.legenda .c4{opacity:.55}.legenda .c5{opacity:.7}
+.leaflet-tooltip.mapNum{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:0 6px;font:700 12px/18px Inter,sans-serif;box-shadow:none}
+.leaflet-tooltip.mapNum::before{display:none}
+/* #map davanti ai selettori: leaflet.css si carica dopo questo foglio */
+#map .leaflet-popup-content-wrapper,#map .leaflet-popup-tip{background:var(--bg);color:var(--ink)}
+#map .leaflet-popup-content{font:14px/1.4 Inter,sans-serif;margin:12px 40px 12px 14px}
+#map .leaflet-popup-content b{display:block;font-size:15px}
+#map .leaflet-popup-content .btn{margin-top:8px}
+#map a.leaflet-popup-close-button{width:44px;height:44px;font:20px/44px Inter,sans-serif;color:var(--muted)}
+#map .leaflet-bar a{width:44px;height:44px;line-height:44px;background:var(--bg);color:var(--ink);border-color:var(--line)}
+#map .leaflet-bar{border-color:var(--edge)}
+#map .leaflet-control-attribution{background:light-dark(#fffd,#0e1114dd);color:var(--muted)}
+#map .leaflet-control-attribution a{color:var(--acc)}
+/* tema scuro: la mappa di OpenStreetMap viene invertita perché non abbagli */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
+:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 .active{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .active .chip{font-size:13px;padding:0 12px}
 .active .chip::after{content:"✕";font-size:11px;color:var(--muted)}
@@ -213,6 +246,9 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     </div>
     <div class="frow">
       <button class="btn" id="fBtn" type="button" aria-expanded="false" aria-controls="filters">Filtri</button>
+      <div class="vista" role="group" aria-label="Vista">
+        <button type="button" data-vista="elenco" aria-pressed="true">Elenco</button><button type="button" data-vista="mappa" aria-pressed="false">Mappa</button>
+      </div>
       <p class="count" id="count" aria-live="polite"></p>
     </div>
     <div class="filters" id="filters" hidden>
@@ -237,6 +273,14 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     <div class="active" id="active"></div>
     <ul class="cards" id="cards" aria-label="Gare aperte"></ul>
     <p class="empty" id="empty" hidden></p>
+    <div id="mapBox" hidden>
+      <div id="map" role="region" aria-label="Mappa delle gare aperte per provincia"></div>
+      <p class="maperr" id="mapErr" role="status" hidden></p>
+      <div class="legenda" id="legenda" aria-hidden="true"></div>
+      <h2 class="f" id="provL">Gare per provincia</h2>
+      <ul class="chips provList" id="provList" aria-labelledby="provL"></ul>
+      <p class="muted" id="mapNota"></p>
+    </div>
   </div>
   <div class="note"><p class="trasp"></p></div>
 </section>
@@ -381,7 +425,15 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   function urlAvviso(g) { return g.ted?.url || g.anac?.url || null; }
   /** data più vecchia fra le fonti attive: misura l'età dei dati */
   function aggiornamento(d) { const t = Object.values(d.fonti || {}).map(f => Date.parse(f.aggiornato)).filter(Number.isFinite); return t.length ? Math.min(...t) : NaN; }
-  globalThis.GARE = { provIn, fonteTesto, trova, nuova, urlAvviso, aggiornamento, SETTORI, REGIONI, PROCEDURE, AVVISI, NATURA, MODIFICHE, LINGUE, istante, giorni, giorniTesto, primaAperta, dataBreve, dataLunga, importoBreve, importoPieno, filtra, ics, norm };
+  /** gare per provincia della regione: conteggi { nuts: n } e gare senza provincia della regione; una gara su più province conta in ciascuna */
+  function perProvincia(gare, nuts) {
+    const conteggi = {}; let senza = 0;
+    for (const g of gare) { const pr = provIn(g, nuts); if (!pr.length) senza++; for (const p of pr) conteggi[p.nuts] = (conteggi[p.nuts] || 0) + 1; }
+    return { conteggi, senza };
+  }
+  /** classe di colore da 0 (nessuna gara) a 5 rispetto al massimo; con pochi valori le classi restano distinte */
+  function classe(n, max) { return !n || !max ? 0 : Math.max(1, Math.ceil(5 * n / max)); }
+  globalThis.GARE = { provIn, perProvincia, classe, fonteTesto, trova, nuova, urlAvviso, aggiornamento, SETTORI, REGIONI, PROCEDURE, AVVISI, NATURA, MODIFICHE, LINGUE, istante, giorni, giorniTesto, primaAperta, dataBreve, dataLunga, importoBreve, importoPieno, filtra, ics, norm };
 })();
 </script>
 <script>
@@ -470,9 +522,9 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
 
   // ---- filtri
   function buildFilters() {
-    const counts = {}; let nessuna = 0;
     // solo le province della regione scelta: una gara su più regioni non porta nel filtro le province delle altre
-    for (const g of dati.gare) { const pr = G.provIn(g, dati.nuts); if (!pr.length) nessuna++; for (const p of pr) (counts[p.nuts] ??= { nome: p.nome, n: 0 }).n++; }
+    const pp = G.perProvincia(dati.gare, dati.nuts), nessuna = pp.senza, counts = {};
+    for (const [k, n] of Object.entries(pp.conteggi)) counts[k] = { nome: nomeProv(k), n };
     const sel = $('#fProv'); sel.textContent = ''; sel.append(el('option', { value: '', text: 'Tutte le province' }));
     Object.entries(counts).sort((a, b) => a[1].nome.localeCompare(b[1].nome, 'it')).forEach(([k, v]) => sel.append(el('option', { value: k, text: `${v.nome} (${v.n})` })));
     if (nessuna) sel.append(el('option', { value: '-', text: `Provincia non indicata (${nessuna})` }));
@@ -589,6 +641,96 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
         () => { filtri.dal = filtri.al = ''; $('#fDal').value = ''; $('#fAl').value = ''; renderList(); });
     }
     filtri.settori.forEach(s => chip(settoreNome[s], () => toggleSettore(s)));
+    const mappa = vista === 'mappa';
+    $('#cards').hidden = mappa; if (mappa) $('#empty').hidden = true; $('#mapBox').hidden = !mappa;
+    if (mappa) renderMappa(vis);
+  }
+
+  // ---- mappa: province della regione colorate per numero di gare, su OpenStreetMap; Leaflet si carica alla prima apertura
+  let vista = store.get('vista', 'elenco') === 'mappa' ? 'mappa' : 'elenco';
+  const nomeProv = k => { for (const g of dati?.gare || []) for (const p of g.prov || []) if (p.nuts === k) return p.nome; return k; };
+  function impostaVista(v) {
+    vista = v; store.set('vista', v);
+    document.querySelectorAll('.vista [data-vista]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vista === v)));
+    renderList();
+  }
+  document.querySelectorAll('.vista [data-vista]').forEach(b => b.addEventListener('click', () => impostaVista(b.dataset.vista)));
+  document.querySelectorAll('.vista [data-vista]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vista === vista)));
+  /** filtro per provincia scelto dalla mappa o dall'elenco delle province; si torna all'elenco delle gare */
+  function scegliProvincia(k) { filtri.prov = k; $('#fProv').value = k; mappa.map?.closePopup(); impostaVista('elenco'); scrollTo(0, 0); }
+
+  let leaflet = null;
+  function caricaLeaflet() {
+    return leaflet ??= new Promise((ok, ko) => {
+      document.head.append(el('link', { rel: 'stylesheet', href: 'vendor/leaflet/leaflet.css' }));
+      const sc = el('script', { src: 'vendor/leaflet/leaflet.js' });
+      sc.onload = () => ok(globalThis.L); sc.onerror = () => { leaflet = null; sc.remove(); ko(new Error('libreria della mappa non caricata')); };
+      document.head.append(sc);
+    });
+  }
+  const confiniCache = new Map();
+  async function confini(slug) {
+    if (!confiniCache.has(slug)) confiniCache.set(slug, fetch('data/confini/' + slug + '.json').then(r => { if (!r.ok) throw new Error('confini non disponibili'); return r.json(); })
+      .catch(e => { confiniCache.delete(slug); throw e; }));
+    return confiniCache.get(slug);
+  }
+  /** centro del poligono più esteso, per l'etichetta col numero */
+  function centro(L, f) {
+    let best = null, area = -1;
+    for (const poly of f.geometry.coordinates) {
+      const r = poly[0]; let a = 0; for (let i = 0; i < r.length - 1; i++) a += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1];
+      if (Math.abs(a) > area) { area = Math.abs(a); best = r; }
+    }
+    return L.polygon(best.map(([x, y]) => [y, x])).getBounds().getCenter();
+  }
+  const mappa = { map: null, strato: null, etichette: null, regione: null, vis: [] };
+  let turnoMappa = 0;
+  async function renderMappa(vis) {
+    mappa.vis = vis;
+    const { conteggi, senza } = G.perProvincia(vis, dati.nuts), turno = ++turnoMappa;
+    // elenco accessibile delle province, utile anche per le province piccole da toccare
+    const lista = $('#provList'); lista.textContent = '';
+    const voci = Object.entries(conteggi).map(([k, n]) => [k, nomeProv(k), n]).sort((a, b) => a[1].localeCompare(b[1], 'it'));
+    for (const [k, nome, n] of voci) lista.append(el('li', {}, el('button', { type: 'button', class: 'chip', 'aria-current': String(filtri.prov === k), onclick: () => scegliProvincia(k),
+      'aria-label': `${nome}: ${n} ${n === 1 ? 'gara' : 'gare'}` }, nome, ' ', el('small', { text: String(n) }))));
+    if (senza) lista.append(el('li', {}, el('button', { type: 'button', class: 'chip', 'aria-current': String(filtri.prov === '-'), onclick: () => scegliProvincia('-'),
+      'aria-label': `Provincia non indicata: ${senza} ${senza === 1 ? 'gara' : 'gare'}` }, 'Provincia non indicata', ' ', el('small', { text: String(senza) }))));
+    if (!voci.length && !senza) lista.append(el('li', { class: 'muted', text: 'Nessuna gara con questi filtri.' }));
+    $('#mapNota').textContent = 'Una gara che riguarda più province è contata in ciascuna. Il numero su ogni provincia tiene conto dei filtri attivi.';
+    const max = Math.max(0, ...Object.values(conteggi)), legenda = $('#legenda'); legenda.textContent = '';
+    if (max) {
+      const soglie = [1, 2, 3, 4, 5].map(c => [c, Math.floor((c - 1) * max / 5) + 1, Math.floor(c * max / 5)]).filter(([, a, b]) => a <= b);
+      for (const [c, a, b] of soglie) legenda.append(el('span', {}, el('i', { class: 'c' + c }), a === b ? String(a) : `${a}–${b}`));
+      legenda.append(el('span', {}, el('i', { class: 'c0' }), 'nessuna'));
+    }
+    let L, fc;
+    try { [L, fc] = await Promise.all([caricaLeaflet(), confini(regione)]); $('#mapErr').hidden = true; $('#map').hidden = false; }
+    catch (e) { if (turno !== turnoMappa) return; $('#map').hidden = true; $('#mapErr').hidden = false; $('#mapErr').textContent = 'Mappa non disponibile (' + e.message + '). L\'elenco delle province qui sotto funziona comunque.'; return; }
+    if (turno !== turnoMappa || vista !== 'mappa') return;
+    if (!mappa.map) {
+      mappa.map = L.map('map', { zoomSnap: 0.25, scrollWheelZoom: false, attributionControl: true });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mappa.map);
+      mappa.etichette = L.layerGroup().addTo(mappa.map);
+    }
+    mappa.map.invalidateSize();
+    if (mappa.regione !== regione) {
+      mappa.strato?.remove();
+      mappa.strato = L.geoJSON(fc, { attribution: 'Confini &copy; <a href="https://www.istat.it">ISTAT</a> CC BY 4.0', style: () => ({ className: 'prov c0' }),
+        onEachFeature: (f, layer) => layer.on('click', e => apriScheda(L, f, e.latlng)) }).addTo(mappa.map);
+      mappa.map.fitBounds(mappa.strato.getBounds(), { padding: [8, 8] }); mappa.regione = regione;
+    }
+    mappa.etichette.clearLayers();
+    mappa.strato.eachLayer(layer => {
+      const k = layer.feature.properties.nuts, n = conteggi[k] || 0, path = layer.getElement();
+      if (path) path.setAttribute('class', `leaflet-interactive prov c${G.classe(n, max)}${filtri.prov === k ? ' sel' : ''}`);
+      mappa.etichette.addLayer(L.tooltip({ permanent: true, direction: 'center', className: 'mapNum', interactive: false }).setLatLng(centro(L, layer.feature)).setContent(String(n)));
+    });
+  }
+  function apriScheda(L, f, latlng) {
+    const k = f.properties.nuts, n = G.perProvincia(mappa.vis, dati.nuts).conteggi[k] || 0;
+    const box = el('div', {}, el('b', { text: f.properties.nome }), n ? `${n} ${n === 1 ? 'gara aperta' : 'gare aperte'} con i filtri attivi` : 'Nessuna gara con i filtri attivi');
+    if (n) box.append(el('button', { type: 'button', class: 'btn', text: n === 1 ? 'Vedi la gara' : `Vedi le ${n} gare`, onclick: () => scegliProvincia(k) }));
+    L.popup({ maxWidth: 260 }).setLatLng(latlng).setContent(box).openOn(mappa.map);
   }
 
   // ---- dettaglio
