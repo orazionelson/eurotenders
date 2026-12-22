@@ -41,11 +41,19 @@ a{color:var(--acc)}
 .brand{flex:none;font:700 18px/1 "Space Grotesk",sans-serif;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:8px;margin-right:8px;text-decoration:none;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .brand i{font-style:normal;color:light-dark(#7fe0cf,#0b6b5e)}
 .tablist{display:flex;height:100%;margin-left:auto}
+.temaBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:2px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.temaBtn:hover{border-color:var(--edge)}
+.temaBtn .ico{width:20px;height:20px}
 .tab{all:unset;box-sizing:border-box;cursor:pointer;height:var(--tabs);min-width:44px;padding:0 10px;display:inline-flex;align-items:center;font:600 14px Inter,sans-serif;color:var(--muted);border-bottom:3px solid transparent}
 .tab:hover{color:var(--ink)}
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .tab:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
 .tab .n{margin-left:5px;font:700 12px "Space Grotesk",sans-serif;background:var(--soft);border-radius:9px;padding:1px 6px;color:var(--ink)}
+/* telefoni stretti: marchio e schede più compatti, perché ci stia il pulsante del tema */
+@media(max-width:400px){.top{padding:0 6px 0 8px;gap:2px}.brand{font-size:16px;padding:7px 8px;margin-right:4px}.tab{padding:0 7px;position:relative}
+  .tab .n{position:absolute;top:5px;right:-1px;margin:0;font-size:11px;line-height:15px;padding:0 4px;min-width:15px;text-align:center;background:var(--acc);color:var(--accInk)}}
+@media(max-width:350px){.top{padding:0 4px 0 6px;gap:0}.brand{font-size:14px;padding:6px;margin-right:2px}.tab{padding:0 4px;font-size:13px}}
+.tablist,.tab{flex:none}
 
 main{max-width:760px;margin:0 auto;padding:16px 16px 48px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 14px Inter,sans-serif;color:inherit;background:var(--soft);border:1px solid var(--edge);border-radius:8px;padding:0 14px;min-height:44px;cursor:pointer;text-decoration:none;white-space:nowrap}
@@ -230,6 +238,8 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   <symbol id="i-arredi" viewBox="0 0 24 24"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/> <path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/> <path d="M5 18v2"/> <path d="M19 18v2"/></symbol>
   <symbol id="i-imprese" viewBox="0 0 24 24"><path d="M12 12h.01"/> <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/> <path d="M22 13a18.15 18.15 0 0 1-20 0"/> <rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
   <symbol id="i-altro" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/> <rect x="3" y="14" width="7" height="7" rx="1"/> <circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+  <symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
 </svg>
 <header class="top">
   <a class="brand" href="#gare" id="brand" aria-label="eurotenders, elenco delle gare">euro<i>tenders</i></a>
@@ -238,6 +248,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     <button class="tab" type="button" role="tab" id="tab-preferiti" aria-controls="p-preferiti" data-tab="preferiti" tabindex="-1">Preferiti<span class="n" id="favN" hidden></span></button>
     <button class="tab" type="button" role="tab" id="tab-info" aria-controls="p-info" data-tab="info" tabindex="-1">Info</button>
   </div>
+  <button class="temaBtn" type="button" id="temaBtn" aria-label="Passa al tema scuro"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-luna"/></svg></button>
 </header>
 
 <main>
@@ -491,8 +502,20 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
 
   // ---- tema
   function applyTheme(t) { if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
-  applyTheme(store.get('tema', 'auto'));
-  document.querySelectorAll('input[name=tema]').forEach(r => { r.checked = r.value === store.get('tema', 'auto'); r.addEventListener('change', () => { store.set('tema', r.value); applyTheme(r.value); }); });
+  // pulsante nella barra in alto: passa al tema opposto a quello in vista e lo ricorda; in Info resta la scelta «Automatico»
+  const scuroDiSistema = matchMedia('(prefers-color-scheme: dark)');
+  const temaInVista = () => document.documentElement.dataset.theme || (scuroDiSistema.matches ? 'dark' : 'light');
+  function aggiornaTemaBtn() {
+    const scuro = temaInVista() === 'dark', b = $('#temaBtn');
+    b.setAttribute('aria-label', scuro ? 'Passa al tema chiaro' : 'Passa al tema scuro'); b.title = b.getAttribute('aria-label');
+    b.querySelector('use').setAttribute('href', scuro ? '#i-sole' : '#i-luna');
+    document.querySelectorAll('input[name=tema]').forEach(r => { r.checked = r.value === store.get('tema', 'auto'); });
+  }
+  function scegliTema(t) { store.set('tema', t); applyTheme(t); aggiornaTemaBtn(); }
+  applyTheme(store.get('tema', 'auto')); aggiornaTemaBtn();
+  $('#temaBtn').addEventListener('click', () => scegliTema(temaInVista() === 'dark' ? 'light' : 'dark'));
+  scuroDiSistema.addEventListener('change', aggiornaTemaBtn);
+  document.querySelectorAll('input[name=tema]').forEach(r => r.addEventListener('change', () => scegliTema(r.value)));
 
   // ---- stato
   let regione = store.get('regione', null); if (!regioniValide.has(regione)) regione = null;

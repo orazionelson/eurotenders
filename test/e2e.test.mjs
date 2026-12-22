@@ -285,6 +285,23 @@ test('schede con le frecce e tema scelto in Info', async t => {
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark', 'tema ricordato');
 });
 
+test('pulsante del tema nella barra: passa al tema opposto, resta alla riapertura, concorda con Info', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t, { scheme: 'dark' }); await avvia(p);
+  const stato = () => p.evaluate(() => ({ tema: document.documentElement.dataset.theme || 'auto', etichetta: document.querySelector('#temaBtn').getAttribute('aria-label'),
+    icona: document.querySelector('#temaBtn use').getAttribute('href'), sfondo: getComputedStyle(document.body).backgroundColor }));
+  assert.deepEqual(await stato(), { tema: 'auto', etichetta: 'Passa al tema chiaro', icona: '#i-sole', sfondo: 'rgb(14, 17, 20)' }, 'sistema scuro: si offre il chiaro');
+  const box = await p.locator('#temaBtn').boundingBox(); assert.ok(box.width >= 44 && box.height >= 44);
+  await p.focus('#temaBtn'); await p.keyboard.press('Enter');
+  assert.deepEqual(await stato(), { tema: 'light', etichetta: 'Passa al tema scuro', icona: '#i-luna', sfondo: 'rgb(255, 255, 255)' });
+  await p.reload(); await p.waitForSelector('#cards li');
+  assert.equal((await stato()).tema, 'light', 'scelta ricordata');
+  await p.click('#tab-info'); assert.equal(await p.isChecked('input[name=tema][value=light]'), true);
+  await p.click('#temaBtn'); assert.equal(await p.isChecked('input[name=tema][value=dark]'), true);
+  await p.check('input[name=tema][value=auto]');
+  assert.deepEqual(await stato(), { tema: 'auto', etichetta: 'Passa al tema chiaro', icona: '#i-sole', sfondo: 'rgb(14, 17, 20)' }, 'Automatico da Info aggiorna il pulsante');
+});
+
 test('settori: un colore e un\'icona diversi per ciascuno, nelle schede, nei filtri e nel dettaglio', async t => {
   server.setGuasto(); server.setDati();
   for (const scheme of ['light', 'dark']) {
