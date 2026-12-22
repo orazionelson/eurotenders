@@ -235,7 +235,9 @@ test('senza regione specificata e Trentino-Alto Adige', async t => {
 
 /** rapporto di contrasto WCAG fra il colore del testo e lo sfondo effettivo, per ogni elemento con testo visibile */
 const CONTRASTO = () => {
-  const rgb = s => { const m = s.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
+  // rgb(…) con valori 0-255; color(srgb …), che il browser restituisce per color-mix, con valori 0-1
+  const rgb = s => { const m = s.replace(/^color\(srgb/, '').match(/[\d.]+/g).map(Number), k = s.startsWith('color(srgb') ? 255 : 1;
+    return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m[3] ?? 1 }; };
   const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
   const sfondo = el => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.a > 0.5) return c; } return rgb(getComputedStyle(document.documentElement).backgroundColor); };
   const out = [];
@@ -281,6 +283,35 @@ test('schede con le frecce e tema scelto in Info', async t => {
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark');
   await p.reload(); await p.waitForSelector('#p-info:not([hidden])');
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark', 'tema ricordato');
+});
+
+test('settori: un colore e un\'icona diversi per ciascuno, nelle schede, nei filtri e nel dettaglio', async t => {
+  server.setGuasto(); server.setDati();
+  for (const scheme of ['light', 'dark']) {
+    const { p } = await apri(t, { scheme }); await avvia(p);
+    await p.click('#fBtn');
+    const chip = await p.$$eval('#fSet [data-s]', b => b.map(x => ({ s: x.dataset.s, icona: x.querySelector('svg.ico use')?.getAttribute('href'),
+      simbolo: !!document.querySelector(x.querySelector('svg.ico use')?.getAttribute('href') || 'x'), colore: getComputedStyle(x.querySelector('svg.ico')).color })));
+    assert.equal(chip.length, 11);
+    assert.ok(chip.every(c => c.icona === '#i-' + c.s && c.simbolo), 'ogni settore ha la sua icona');
+    assert.equal(new Set(chip.map(c => c.colore)).size, 11, scheme + ': colori tutti diversi');
+    assert.equal(new Set(chip.map(c => c.icona)).size, 11);
+    // schede: bordo e etichetta del primo settore
+    const schede = await p.$$eval('#cards li.card', l => l.map(x => ({ id: x.querySelector('a[data-id]').dataset.id, s: x.dataset.settore, tag: x.querySelector('.tag.set')?.dataset.settore,
+      icona: x.querySelector('.tag.set use')?.getAttribute('href'), bordo: getComputedStyle(x).borderLeftColor })));
+    assert.ok(schede.length > 0 && schede.every(c => c.s === ER.gare.find(g => g.id === c.id).settori[0] && c.tag === c.s && c.icona === '#i-' + c.s));
+    assert.equal(schede.find(c => c.s === 'lavori').bordo, chip.find(c => c.s === 'lavori').colore, 'bordo della scheda nel colore del settore');
+    if (scheme === 'dark') continue;
+    // filtro attivo con icona
+    await p.click('#fSet [data-s=lavori]');
+    assert.equal(await p.getAttribute('#active .chip[data-settore=lavori] use', 'href'), '#i-lavori');
+    await p.click('#fReset'); await p.click('#fBtn');
+    // dettaglio: tutti i settori della gara, nessun testo spurio
+    const piu = ER.gare.find(g => g.settori.length > 1 && g.lotti.some(l => l.scad >= '2026-12-21'));
+    await p.goto(server.url + '#gara/emilia-romagna/' + encodeURIComponent(piu.id)); await p.waitForSelector('#h-gara');
+    assert.deepEqual(await p.$$eval('#detail .setv .tag.set', n => n.map(x => x.dataset.settore)), piu.settori);
+    assert.doesNotMatch(await p.innerText('#detail'), /\bnull\b|undefined/);
+  }
 });
 
 test('mappa: province colorate su OpenStreetMap, numeri coerenti con i filtri, scelta di una provincia', async t => {

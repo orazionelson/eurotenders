@@ -127,6 +127,22 @@ legend{font:700 15px "Space Grotesk",sans-serif;margin-bottom:8px;padding:0}
 .active .chip{font-size:13px;padding:0 12px}
 .active .chip::after{content:"✕";font-size:11px;color:var(--muted)}
 
+/* settori: un colore (contrasto AA su fondo tenue, nei due temi) e un'icona ciascuno */
+[data-settore=lavori]{--sc:light-dark(#8a5300,#f0bd5a)}[data-settore=progettazione]{--sc:light-dark(#1f55c4,#9dbdff)}[data-settore=informatica]{--sc:light-dark(#6b3fc4,#c6b1ff)}
+[data-settore=ambiente]{--sc:light-dark(#2c6e30,#8fd896)}[data-settore=ristorazione]{--sc:light-dark(#ad4510,#ffab7d)}[data-settore=trasporti]{--sc:light-dark(#0a6a80,#72cfe5)}
+[data-settore=sanita]{--sc:light-dark(#b0255e,#ff9fc6)}[data-settore=formazione]{--sc:light-dark(#9a2a91,#f2a0e8)}[data-settore=arredi]{--sc:light-dark(#7a4f2c,#ddb894)}
+[data-settore=imprese]{--sc:light-dark(#5b6714,#c9d57c)}[data-settore=altro]{--sc:light-dark(#59626e,#a9b2bd)}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ico{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag.set{display:inline-flex;align-items:center;gap:5px;color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,var(--bg));border-color:color-mix(in srgb,var(--sc) 30%,var(--bg))}
+.tag.set .ico{width:14px;height:14px}
+.card[data-settore]{border-left:4px solid var(--sc)}
+.card[data-settore]>a{padding-left:12px}
+.chip[data-settore] .ico{color:var(--sc)}
+.chip[data-settore][aria-pressed=true]{background:color-mix(in srgb,var(--sc) 14%,var(--bg));border-color:var(--sc);box-shadow:inset 0 0 0 1px var(--sc)}
+.chip[data-settore][aria-pressed=true]::before{color:var(--sc)}
+.setv{display:flex;flex-wrap:wrap;gap:6px}
+
 /* schede */
 .cards{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .card{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
@@ -201,6 +217,20 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
 </style>
 </head>
 <body>
+<!-- icone dei settori: Lucide (https://lucide.dev), licenza ISC, © Lucide Icons and Contributors; vedi vendor/lucide/LICENSE -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-lavori" viewBox="0 0 24 24"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/> <path d="M14 6a6 6 0 0 1 6 6v3"/> <path d="M4 15v-3a6 6 0 0 1 6-6"/> <rect x="2" y="15" width="20" height="4" rx="1"/></symbol>
+  <symbol id="i-progettazione" viewBox="0 0 24 24"><path d="m12.99 6.74 1.93 3.44"/> <path d="M19.136 12a10 10 0 0 1-14.271 0"/> <path d="m21 21-2.16-3.84"/> <path d="m3 21 8.02-14.26"/> <circle cx="12" cy="5" r="2"/></symbol>
+  <symbol id="i-informatica" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/> <line x1="8" x2="16" y1="21" y2="21"/> <line x1="12" x2="12" y1="17" y2="21"/></symbol>
+  <symbol id="i-ambiente" viewBox="0 0 24 24"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/> <path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"/></symbol>
+  <symbol id="i-ristorazione" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/> <path d="M7 2v20"/> <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></symbol>
+  <symbol id="i-trasporti" viewBox="0 0 24 24"><path d="M8 6v6"/> <path d="M15 6v6"/> <path d="M2 12h19.6"/> <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/> <circle cx="7" cy="18" r="2"/> <path d="M9 18h5"/> <circle cx="16" cy="18" r="2"/></symbol>
+  <symbol id="i-sanita" viewBox="0 0 24 24"><path d="M11 2v2"/> <path d="M5 2v2"/> <path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/> <path d="M8 15a6 6 0 0 0 12 0v-3"/> <circle cx="20" cy="10" r="2"/></symbol>
+  <symbol id="i-formazione" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/> <path d="M22 10v6"/> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+  <symbol id="i-arredi" viewBox="0 0 24 24"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/> <path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/> <path d="M5 18v2"/> <path d="M19 18v2"/></symbol>
+  <symbol id="i-imprese" viewBox="0 0 24 24"><path d="M12 12h.01"/> <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/> <path d="M22 13a18.15 18.15 0 0 1-20 0"/> <rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+  <symbol id="i-altro" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/> <rect x="3" y="14" width="7" height="7" rx="1"/> <circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+</svg>
 <header class="top">
   <a class="brand" href="#gare" id="brand" aria-label="eurotenders, elenco delle gare">euro<i>tenders</i></a>
   <div class="tablist" role="tablist" aria-label="Sezioni">
@@ -443,6 +473,14 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   const store = { get(k, d) { try { const v = localStorage.getItem('gare.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('gare.' + k, JSON.stringify(v)); } catch (e) {} } };
   const sess = { get(k) { try { return JSON.parse(sessionStorage.getItem('gare.' + k)); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem('gare.' + k, JSON.stringify(v)); } catch (e) {} } };
+  /** icona del settore dal gruppo di simboli in cima al documento */
+  function icona(s) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    svg.setAttribute('class', 'ico'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    use.setAttribute('href', '#i-' + (document.getElementById('i-' + s) ? s : 'altro')); svg.append(use); return svg;
+  }
+  /** etichetta colorata con icona; extra: testo che segue il nome (per esempio «+1») */
+  const tagSettore = (s, extra = '') => el('span', { class: 'tag set', 'data-settore': s }, icona(s), settoreNome[s] + extra);
   const settoreNome = Object.fromEntries(G.SETTORI), regioniValide = new Set(G.REGIONI.map(r => r[0]));
   const el = (tag, props, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props || {})) { if (v == null || v === false) continue; if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c != null && c !== false) n.append(c); return n; };
   /** i dati vengono da terzi: solo link http e https */
@@ -511,8 +549,8 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     const sel = $('#avvioRegione'); sel.textContent = '';
     for (const [s, n] of G.REGIONI) sel.append(el('option', { value: s, text: n, selected: s === (regione || 'emilia-romagna') }));
     const box = $('#avvioSettori'); box.textContent = '';
-    for (const [s, n] of G.SETTORI) box.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(filtri.settori.includes(s)), 'data-s': s, text: n,
-      onclick: e => { const b = e.currentTarget; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); } }));
+    for (const [s, n] of G.SETTORI) box.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(filtri.settori.includes(s)), 'data-s': s, 'data-settore': s,
+      onclick: e => { const b = e.currentTarget; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); } }, icona(s), n));
   }
   $('#avvioForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -534,7 +572,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     const anac = !!(dati.fonti || {}).anac; $('#fSogliaBox').hidden = !anac; if (!anac) { filtri.soglia = ''; $('#fSoglia').value = ''; }
     const box = $('#fSet'); box.textContent = '';
     const sc = {}; dati.gare.forEach(g => g.settori.forEach(s => sc[s] = (sc[s] || 0) + 1));
-    for (const [s, n] of G.SETTORI) box.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(filtri.settori.includes(s)), 'data-s': s, onclick: () => toggleSettore(s) }, n, ' ', el('small', { text: String(sc[s] || 0) })));
+    for (const [s, n] of G.SETTORI) box.append(el('button', { type: 'button', class: 'chip', 'aria-pressed': String(filtri.settori.includes(s)), 'data-s': s, 'data-settore': s, onclick: () => toggleSettore(s) }, icona(s), n, ' ', el('small', { text: String(sc[s] || 0) })));
   }
   function toggleSettore(s) { const i = filtri.settori.indexOf(s); i < 0 ? filtri.settori.push(s) : filtri.settori.splice(i, 1); store.set('settori', filtri.settori);
     document.querySelectorAll('#fSet [data-s]').forEach(b => b.setAttribute('aria-pressed', String(filtri.settori.includes(b.dataset.s)))); renderList(); }
@@ -585,7 +623,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     const pr = G.provIn(g, nuts), prov = [...pr, ...(g.prov || []).filter(p => !pr.includes(p))].map(p => p.nome); const luogo = prov.length > 2 ? prov.slice(0, 2).join(', ') + ' e altre' : prov.join(', ');
     const tags = [];
     if (eNuova(g, slug)) tags.push(el('span', { class: 'tag new', text: 'Nuova' }));
-    tags.push(el('span', { class: 'tag', text: settoreNome[g.settori[0]] + (g.settori.length > 1 ? ' +' + (g.settori.length - 1) : '') }));
+    tags.push(tagSettore(g.settori[0], g.settori.length > 1 ? ' +' + (g.settori.length - 1) : ''));
     const flags = [];
     if (pa.lotto.tipo === 'domande') flags.push('Domande di partecipazione');
     if (g.dps) flags.push('Sistema dinamico');
@@ -594,7 +632,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     if (g.sottoSoglia) flags.push('Sotto soglia europea');
     if (pa.altre) flags.push(pa.altre === 1 ? 'Un\'altra scadenza' : pa.altre + ' altre scadenze');
     const imp = G.importoBreve(g.importo, g.valuta);
-    return el('li', { class: 'card' },
+    return el('li', { class: 'card', 'data-settore': g.settori[0] },
       el('a', { href: hrefGara(slug, g), 'data-id': g.id },
         el('div', { class: 'ctop' }, el('span', { class: 'days' + (n <= 3 ? ' u' : ''), text: G.giorniTesto(n) }), tags, flags.map(f => el('span', { class: 'tag' + (f === 'Sospesa' ? ' warn' : ''), text: f }))),
         el('h3', { class: 'ct', text: g.titolo || '(oggetto non indicato)' }),
@@ -631,7 +669,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     $('#count').textContent = (vis.length === aperte.length ? `${aperte.length} gare aperte` : `${vis.length} di ${aperte.length} gare`) + (nuove ? ` · ${nuove} nuove` : '');
     const e = $('#empty'); e.hidden = vis.length > 0; e.textContent = aperte.length ? 'Nessuna gara con questi filtri.' : 'Nessuna gara aperta in questa regione.';
     const act = $('#active'); act.textContent = '';
-    const chip = (t, fn) => act.append(el('button', { type: 'button', class: 'chip', 'aria-label': 'Togli filtro: ' + t, onclick: fn, text: t }));
+    const chip = (t, fn, s) => act.append(el('button', { type: 'button', class: 'chip', 'data-settore': s, 'aria-label': 'Togli filtro: ' + t, onclick: fn }, s ? icona(s) : null, t));
     if (filtri.prov) chip($('#fProv').selectedOptions[0]?.textContent.replace(/ \(\d+\)$/, '') || filtri.prov, () => { filtri.prov = ''; $('#fProv').value = ''; renderList(); });
     if (filtri.imp) chip($('#fImp').selectedOptions[0].textContent, () => { filtri.imp = ''; $('#fImp').value = ''; renderList(); });
     if (filtri.fonte) chip('Fonte: ' + $('#fFonte').selectedOptions[0].textContent, () => { filtri.fonte = ''; $('#fFonte').value = ''; renderList(); });
@@ -641,7 +679,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
       chip((filtri.data === 'pub' ? 'Pubblicate' : 'Scadenza') + (a ? ' dal ' + G.dataBreve(a, true) : '') + (b ? ' al ' + G.dataBreve(b, true) : ''),
         () => { filtri.dal = filtri.al = ''; $('#fDal').value = ''; $('#fAl').value = ''; renderList(); });
     }
-    filtri.settori.forEach(s => chip(settoreNome[s], () => toggleSettore(s)));
+    filtri.settori.forEach(s => chip(settoreNome[s], () => toggleSettore(s), s));
     const mappa = vista === 'mappa';
     $('#cards').hidden = mappa; if (mappa) $('#empty').hidden = true; $('#mapBox').hidden = !mappa;
     if (mappa) renderMappa(vis);
@@ -750,6 +788,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     const n = G.giorni(pa.lotto.scad, now), fav = pref.some(p => G.trova([g], p.id));
     const tags = [el('span', { class: 'days' + (n <= 3 ? ' u' : ''), text: G.giorniTesto(n) })];
     if (eNuova(g, slug)) tags.push(el('span', { class: 'tag new', text: 'Nuova' }));
+    tags.push(tagSettore(g.settori[0]));
     if (pa.lotto.tipo === 'domande') tags.push(el('span', { class: 'tag', text: 'Domande di partecipazione' }));
     if (g.dps) tags.push(el('span', { class: 'tag', text: 'Sistema dinamico' }));
     if (g.sospesa) tags.push(el('span', { class: 'tag warn', text: 'Sospesa per ricorso' }));
@@ -763,11 +802,11 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
       el('div', { class: 'dtags' }, tags),
       el('div', { class: 'dhead' }, el('h1', { id: 'h-gara', tabindex: '-1', text: g.titolo || '(oggetto non indicato)' }), el('p', { text: [g.ente, g.citta].filter(Boolean).join(' · ') })),
       g.scadDiscordante ? el('p', { class: 'stale' }, el('b', { text: 'Scadenze diverse fra le fonti.' }),
-        ` TED indica il ${G.dataLunga(g.scadDiscordante.ted)}, ANAC il ${G.dataLunga(g.scadDiscordante.anac)}; qui compare quella dell'avviso pubblicato più di recente. Verifica sull'avviso ufficiale.`) : null,
+        ` TED indica il ${G.dataLunga(g.scadDiscordante.ted)}, ANAC il ${G.dataLunga(g.scadDiscordante.anac)}; qui compare quella dell'avviso pubblicato più di recente. Verifica sull'avviso ufficiale.`) : '',
       el('dl', { class: 'kv' },
         kv('Scadenza ' + tipoScad, G.dataLunga(pa.lotto.scad), true, altri),
         kv('Importo stimato', G.importoPieno(g.importo, g.valuta) || 'Importo non indicato'),
-        kv('Settore', g.settori.map(s => settoreNome[s]).join(', ')),
+        kv(g.settori.length > 1 ? 'Settori' : 'Settore', el('span', { class: 'setv' }, g.settori.map(s => tagSettore(s)))),
         kv('Provincia', (g.prov || []).map(p => p.nome).join(', ') || 'Non indicata'),
         kv('Procedura', G.PROCEDURE[g.procedura] || 'Non indicata'),
         kv('Contratto', (g.natura || []).map(x => G.NATURA[x] || x).join(', ') || 'Non indicato'),

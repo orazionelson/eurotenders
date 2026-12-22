@@ -14,6 +14,7 @@ L'API di ricerca di TED (`api.ted.europa.eu`) non consente richieste dirette dal
 | `scripts/tabelle/` | Corrispondenze ufficiali fra nomi e codici (CPV, comuni → NUTS3) e lo script che le rigenera; `confini.mjs` genera i confini provinciali della mappa |
 | `data/confini/` | Confini delle province per regione (GeoJSON), dai confini generalizzati ISTAT al 1° gennaio 2024 |
 | `vendor/leaflet/` | Leaflet 1.9.4 (licenza BSD-2), caricato solo quando si apre la mappa |
+| `vendor/lucide/` | Licenza (ISC) delle icone Lucide usate per i settori, incluse in `index.html` |
 | `scripts/unisci.mjs` | Unisce le fonti, elimina le gare scadute e scrive `data/<regione>.json` e `data/meta.json` |
 | `scripts/comune.mjs` | Regioni, province NUTS 2021, settori CPV e funzioni comuni |
 | `.github/workflows/aggiorna.yml` | Raccolta giornaliera, commit dei dati e pubblicazione su GitHub Pages |
