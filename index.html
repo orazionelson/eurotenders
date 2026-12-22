@@ -222,6 +222,40 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
 .card>.cl{display:block;padding:12px 56px 12px 14px}
 .loaderr{background:var(--urgSoft);border-radius:8px;padding:12px;margin:0 0 12px}
 .loaderr p{margin:0 0 8px}
+
+/* schermi larghi: barra allineata al contenuto; nella scheda Gare filtri in una colonna laterale sempre aperta e schede su due colonne */
+@media(min-width:960px){
+  /* la barra segue la larghezza del contenuto della pagina aperta: 1160 px per l'elenco, 760 px per le altre */
+  .top{padding-inline:max(16px,calc(50% - 364px))}
+  body:has(#p-gare:not([hidden])) .top{padding-inline:max(16px,calc(50% - 564px))}
+  .brand{margin-right:16px}
+  .temaBtn{margin-left:8px}
+  main:has(#p-gare:not([hidden])){max-width:1160px}
+  main{padding-top:24px}
+  .status h1{font-size:26px}
+  #listUi{display:grid;grid-template-columns:300px minmax(0,1fr);column-gap:28px;align-items:start}
+  #listUi .frow{display:contents}
+  #listUi .search{grid-column:1;grid-row:1}
+  #fBtn{display:none}
+  #filters{grid-column:1;grid-row:2/span 4;grid-template-columns:1fr;margin-top:12px;
+    position:sticky;top:calc(var(--tabs) + 16px);max-height:calc(100vh - var(--tabs) - 32px);overflow:auto;overscroll-behavior:contain;background:var(--bg)}
+  #filters .periodo{grid-template-columns:1fr}
+  #filters .chips{gap:6px}
+  #filters .chip{padding:0 11px;font-size:13px}
+  #listUi .vista{grid-column:2;grid-row:1;justify-self:start;align-self:center}
+  #listUi .count{grid-column:2;grid-row:1;justify-self:end;align-self:center}
+  #active{grid-column:2;grid-row:2;margin-top:12px}
+  #active:empty{display:none}
+  #cards{grid-column:2;grid-row:3;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));align-items:stretch}
+  #cards .card{display:flex;flex-direction:column}
+  #cards .card>a{flex:1}
+  #empty{grid-column:2;grid-row:4}
+  #mapBox{grid-column:2;grid-row:3}
+  #map{height:clamp(420px,68vh,720px)}
+  #p-preferiti .cards{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+  .kv{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dhead h1{font-size:26px}
+}
 </style>
 </head>
 <body>
@@ -600,6 +634,10 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   function toggleSettore(s) { const i = filtri.settori.indexOf(s); i < 0 ? filtri.settori.push(s) : filtri.settori.splice(i, 1); store.set('settori', filtri.settori);
     document.querySelectorAll('#fSet [data-s]').forEach(b => b.setAttribute('aria-pressed', String(filtri.settori.includes(b.dataset.s)))); renderList(); }
   $('#fBtn').addEventListener('click', e => { const f = $('#filters'); f.hidden = !f.hidden; e.currentTarget.setAttribute('aria-expanded', String(!f.hidden)); });
+  // schermi larghi: i filtri stanno in una colonna laterale sempre aperta; tornando stretti si richiudono
+  const largo = matchMedia('(min-width: 960px)');
+  const filtriLaterali = () => { $('#filters').hidden = !largo.matches; $('#fBtn').setAttribute('aria-expanded', String(largo.matches)); };
+  largo.addEventListener('change', filtriLaterali); filtriLaterali();
   $('#q').addEventListener('input', e => { filtri.q = e.target.value; renderList(); });
   $('#fProv').addEventListener('change', e => { filtri.prov = e.target.value; renderList(); });
   $('#fImp').addEventListener('change', e => { filtri.imp = e.target.value; renderList(); });

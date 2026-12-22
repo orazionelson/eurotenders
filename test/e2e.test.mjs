@@ -285,6 +285,29 @@ test('schede con le frecce e tema scelto in Info', async t => {
   assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), 'dark', 'tema ricordato');
 });
 
+test('schermo largo: filtri in colonna laterale, schede su due colonne, barra allineata al contenuto', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t, { width: 1440, height: 900 }); await avvia(p);
+  assert.equal(await p.isVisible('#filters'), true, 'filtri aperti senza toccare nulla'); assert.equal(await p.isHidden('#fBtn'), true);
+  const r = await p.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect();
+    const schede = [...document.querySelectorAll('#cards li')].slice(0, 2).map(x => x.getBoundingClientRect());
+    return { sw: document.documentElement.scrollWidth, marchio: b('#brand').left, ricerca: b('.search').left, tema: b('#temaBtn').right, conta: b('#count').right,
+      filtri: b('#filters').right, primaScheda: schede[0].left, stessaRiga: schede[0].top === schede[1].top, colonne: schede[1].left > schede[0].right }; });
+  assert.equal(r.sw, 1440);
+  assert.ok(Math.abs(r.marchio - r.ricerca) < 1 && Math.abs(r.tema - r.conta) < 1, 'barra allineata ai bordi del contenuto: ' + JSON.stringify(r));
+  assert.ok(r.primaScheda > r.filtri && r.stessaRiga && r.colonne, 'schede su due colonne accanto ai filtri');
+  await p.click('#fSet [data-s=lavori]');
+  assert.ok((await ids(p)).every(id => ER.gare.find(g => g.id === id).settori.includes('lavori')));
+  // il dettaglio usa una colonna più stretta e la barra la segue
+  await p.click('#cards li a'); await p.waitForSelector('#h-gara');
+  const d = await p.evaluate(() => [document.querySelector('#brand').getBoundingClientRect().left, document.querySelector('#h-gara').getBoundingClientRect().left]);
+  assert.ok(Math.abs(d[0] - d[1]) < 1, 'barra allineata al dettaglio: ' + d);
+  // tornando a uno schermo stretto i filtri si richiudono dietro il pulsante
+  await p.goBack(); await p.waitForSelector('#cards li'); await p.setViewportSize({ width: 375, height: 812 });
+  await p.waitForSelector('#filters', { state: 'hidden', timeout: 3000 }); assert.equal(await p.isVisible('#fBtn'), true);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
+});
+
 test('pulsante del tema nella barra: passa al tema opposto, resta alla riapertura, concorda con Info', async t => {
   server.setGuasto(); server.setDati();
   const { p } = await apri(t, { scheme: 'dark' }); await avvia(p);
