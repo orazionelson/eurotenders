@@ -255,13 +255,14 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
 
 <section id="p-info" role="tabpanel" aria-labelledby="tab-info" hidden class="prose">
   <h1>Informazioni</h1>
-  <p>Elenco delle gare d'appalto pubbliche con termine ancora aperto, <span class="fontiInfo">tratto dalla banca dati TED (Tenders Electronic Daily) dell'Unione europea</span> e aggiornato una volta al giorno.</p>
-  <h2>Cosa manca</h2>
-  <p class="trasp"></p>
-  <p>Date, importi e documenti vanno sempre verificati sull'avviso ufficiale, che fa fede. L'ora della scadenza è quella dichiarata nell'avviso.</p>
-  <h2>Fonte</h2>
-  <p>© European Union, <a href="https://ted.europa.eu">https://ted.europa.eu</a>. Riutilizzo secondo le <a href="https://ted.europa.eu/en/legal-notice">condizioni di TED</a>. Progetto indipendente, non affiliato all'Unione europea.</p>
-  <p class="conAnac" hidden>Avvisi nazionali da ANAC, <a href="https://pubblicitalegale.anticorruzione.it">Piattaforma di pubblicità a valore legale</a>. Progetto indipendente, non affiliato ad ANAC.</p>
+  <p>Elenco delle gare d'appalto pubbliche con termine ancora aperto, <span class="fontiInfo">tratto dalla banca dati TED dell'Unione europea</span>, aggiornato una volta al giorno.</p>
+  <h2>Come funziona</h2>
+  <p>Ogni mattina un programma raccoglie dalle fonti gli avvisi con termine aperto e toglie le versioni superate da rettifiche o annullamenti. Poi riunisce in una sola scheda la gara pubblicata su entrambe le fonti e assegna ciascuna gara alle regioni in cui si esegue l'appalto. Il settore deriva dai codici CPV (Vocabolario comune per gli appalti pubblici) indicati nell'avviso. Il segno «Nuova» indica le gare comparse dopo l'ultima visita. La pagina scarica soltanto i dati della regione scelta e calcola sul dispositivo i giorni che mancano alla scadenza.</p>
+  <h2>Fonti</h2>
+  <p>TED (Tenders Electronic Daily) è il supplemento alla Gazzetta ufficiale dell'Unione europea dedicato agli appalti. Vi si pubblicano obbligatoriamente le gare di importo pari o superiore alle soglie europee. © European Union, <a href="https://ted.europa.eu">https://ted.europa.eu</a>, riutilizzo secondo le <a href="https://ted.europa.eu/en/legal-notice">condizioni di TED</a>.</p>
+  <p class="conAnac" hidden>Dal 2024 le stazioni appaltanti italiane pubblicano i bandi, anche sotto soglia, sulla <a href="https://pubblicitalegale.anticorruzione.it">Piattaforma di pubblicità a valore legale</a> di ANAC, che attinge alla Banca dati nazionale dei contratti pubblici. L'elenco unisce TED e ANAC, ma non comprende gli affidamenti diretti senza bando.</p>
+  <p>Date, importi e documenti si verificano sull'avviso ufficiale, raggiungibile da ogni scheda, che fa fede. L'ora della scadenza è quella dichiarata nell'avviso.</p>
+  <p>eurotenders è un progetto indipendente, non affiliato all'Unione europea<span class="conAnac" hidden> né ad ANAC</span>.</p>
   <h2>Riservatezza</h2>
   <p>Nessun account e nessun tracciamento. Regione, settori, preferiti e gare già viste restano nella memoria del browser di questo dispositivo. Non vengono raccolti nomi, email o telefoni dei referenti.</p>
   <h2>Tema</h2>
@@ -447,7 +448,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     if (d) store.set('anac', anac);
     document.querySelectorAll('.trasp').forEach(p => p.textContent = anac ? TRASP.entrambe : TRASP.ted);
     document.querySelectorAll('.fontiAvvio').forEach(p => p.textContent = anac ? 'Bandi pubblicati sulla Gazzetta europea (TED) e sulla piattaforma ANAC' : 'Bandi pubblicati sulla Gazzetta europea (TED)');
-    document.querySelectorAll('.fontiInfo').forEach(p => p.textContent = anac ? 'tratto dalla banca dati TED (Tenders Electronic Daily) dell\'Unione europea e dalla Piattaforma di pubblicità a valore legale di ANAC' : 'tratto dalla banca dati TED (Tenders Electronic Daily) dell\'Unione europea');
+    document.querySelectorAll('.fontiInfo').forEach(p => p.textContent = anac ? 'tratto dalla banca dati TED dell\'Unione europea e dalla Piattaforma di pubblicità a valore legale di ANAC' : 'tratto dalla banca dati TED dell\'Unione europea');
     document.querySelectorAll('.conAnac').forEach(p => p.hidden = !anac);
   }
   trasparenza(null);

@@ -311,6 +311,7 @@ test('ANAC attiva: fonti e soglia nei filtri, collegamenti a entrambe, avviso di
   assert.doesNotMatch(await p.textContent('#detail .note'), /European Union/);
   await p.goto(server.url + '#info');
   assert.equal(await p.isVisible('#p-info .conAnac'), true);
+  assert.match(await p.innerText('#p-info'), /affidamenti diretti senza bando[\s\S]*non affiliato all'Unione europea né ad ANAC\./);
   // ANAC spenta: stessi testi e filtri della versione solo TED, anche dopo una visita con ANAC
   server.setDati();
   const q = await ctx.newPage(); await q.clock.setFixedTime(new Date(NOW)); await q.goto(server.url + '#gare'); await q.waitForSelector('#cards li');
