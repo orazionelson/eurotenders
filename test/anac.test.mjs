@@ -248,6 +248,19 @@ test('raccolta completa con ANAC simulato: giorni letti, gare scadute tolte, sta
 
 // ---------- servizio non raggiungibile, unione con ANAC attiva o spenta
 
+test('una sola lettura al giorno: un\'esecuzione ripetuta lo stesso giorno non fa richieste', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eurotenders-'));
+  scriviJson(path.join(dir, 'fonti', 'anac.json'), { v: 2, fonte: 'anac', aggiornato: new Date().toISOString(), letti: { primo: '2026-12-01', ultimo: '2026-12-18' }, totale: 0, gare: [] });
+  const prima = fs.readFileSync(path.join(dir, 'fonti', 'anac.json'), 'utf8');
+  const stub = path.join(dir, 'stub.mjs');
+  fs.writeFileSync(stub, 'globalThis.fetch = async () => { throw new Error("richiesta non attesa"); };');
+  const r = spawnSync(process.execPath, ['--import', 'file://' + stub, path.join(root, 'scripts', 'anac.mjs')], { env: { ...process.env, EUROTENDERS_DATI: dir, ANAC_FORZA: '' }, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /già letta oggi/);
+  assert.equal(fs.readFileSync(path.join(dir, 'fonti', 'anac.json'), 'utf8'), prima);
+  const f = spawnSync(process.execPath, ['--import', 'file://' + stub, path.join(root, 'scripts', 'anac.mjs')], { env: { ...process.env, EUROTENDERS_DATI: dir, ANAC_FORZA: '1' }, encoding: 'utf8' });
+  assert.equal(f.status, 1, 'con ANAC_FORZA=1 la lettura parte (e qui fallisce sullo stub)');
+});
+
 test('ANAC non raggiungibile: anac.json intatto; con ANAC attiva si pubblicano le ultime gare valide segnalando l\'errore', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eurotenders-'));
   const gareAnac = anac.aggiorna([], TUTTI, OGGI);

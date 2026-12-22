@@ -240,7 +240,14 @@ async function main() {
   const radice = path.resolve(dir, '..');
   const file = path.join(process.env.EUROTENDERS_DATI || path.join(radice, 'data'), 'fonti', 'anac.json');
   try {
-    const out = await raccogli({ precedente: leggiJson(file) });
+    const precedente = leggiJson(file);
+    // una sola lettura al giorno: un'esecuzione ripetuta lo stesso giorno (ora di Roma) non interroga ANAC; ANAC_FORZA=1 la impone
+    const ultima = precedente && Date.parse(precedente.aggiornato);
+    if (ultima && oggiRoma(ultima) === oggiRoma() && process.env.ANAC_FORZA !== '1') {
+      console.log(`ANAC: già letta oggi (${precedente.aggiornato}), nessuna richiesta; restano i dati di quella lettura`);
+      return;
+    }
+    const out = await raccogli({ precedente });
     scriviJson(file, out);
     const l = out.letture;
     const msg = `ANAC: ${l.giorni} giorni letti con ${l.richieste} richieste, ${l.avvisi} avvisi; ${out.totale} gare aperte; ` +
