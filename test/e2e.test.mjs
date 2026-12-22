@@ -295,6 +295,7 @@ test('mappa: province colorate su OpenStreetMap, numeri coerenti con i filtri, s
   assert.equal(await p.locator('#map path.prov').count(), 9, 'nove province dell\'Emilia-Romagna');
   assert.ok(tessere.length > 0, 'tessere richieste a OpenStreetMap');
   assert.match(await p.innerText('.leaflet-control-attribution'), /OpenStreetMap.*ISTAT/s);
+  assert.match(await p.$eval('#p-info', n => n.textContent), /cartografia di OpenStreetMap[\s\S]*server di OpenStreetMap, che ricevono l'indirizzo IP/);
   // numeri delle province uguali ai conteggi dei dati
   const attesi = {}; for (const g of ER.gare.filter(g => g.lotti.some(l => l.scad >= '2026-12-20T09:01'))) for (const x of g.prov.filter(x => x.nuts.startsWith('ITH5'))) attesi[x.nome] = (attesi[x.nome] || 0) + 1;
   const voci = Object.fromEntries((await p.$$eval('#provList button', b => b.map(x => [x.firstChild.textContent.trim(), +x.querySelector('small').textContent]))));
