@@ -62,6 +62,7 @@ a{color:var(--acc)}
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:4px;height:var(--tabs);padding:0 8px 0 12px;background:var(--bg);border-bottom:1px solid var(--line)}
 .brand{flex:none;font:700 18px/1 "Space Grotesk",sans-serif;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:8px;margin-right:8px;text-decoration:none;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
 .brand i{font-style:normal;color:light-dark(#7fe0cf,#0b6b5e)}
+.brand .bs{display:none}
 .tablist{display:flex;height:100%;margin-left:auto}
 .temaBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:2px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
 .temaBtn:hover{border-color:var(--edge)}
@@ -74,9 +75,9 @@ a{color:var(--acc)}
 .tab:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
 .tab .n{margin-left:5px;font:700 12px "Space Grotesk",sans-serif;background:var(--soft);border-radius:9px;padding:1px 6px;color:var(--ink)}
 .favIco{display:none}
-/* telefoni stretti: marchio e schede più compatti, perché ci stiano i pulsanti di GitHub e del tema; «Preferiti» diventa una stella */
+/* telefoni stretti: marchio ridotto a «et» e schede più compatte, perché ci stiano i pulsanti di GitHub e del tema; «Home» diventa una casa e «Preferiti» una stella */
 @media(max-width:460px){.favIco{display:block;width:20px;height:20px}.tab .lbl{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
-@media(max-width:460px){.top{padding:0 6px 0 8px;gap:2px}.brand{font-size:16px;padding:7px 8px;margin-right:4px}.tab{padding:0 7px;position:relative}
+@media(max-width:460px){.top{padding:0 6px 0 8px;gap:2px}.brand{font-size:16px;padding:7px 9px;margin-right:4px}.brand .bl{display:none}.brand .bs{display:inline}.tab{padding:0 7px;position:relative}
   .tab .n{position:absolute;top:5px;right:-1px;margin:0;font-size:11px;line-height:15px;padding:0 4px;min-width:15px;text-align:center;background:var(--acc);color:var(--accInk)}}
 @media(max-width:350px){.top{padding:0 3px 0 5px;gap:0}.brand{font-size:13px;padding:6px 5px;margin-right:2px}.temaBtn{margin-left:0}.tab{padding:0 4px;font-size:13px}}
 .tablist,.tab{flex:none}
@@ -94,9 +95,54 @@ label.f,legend.f{display:block;font-size:13px;font-weight:600;color:var(--muted)
 .muted{color:var(--muted);font-size:13px}
 .note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
 .note p{margin:0 0 6px}
-.perRegione{margin-top:20px}.perRegione h2{font-size:15px}
-.perRegione ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;column-gap:14px;font-size:14px}
-.perRegione a{display:inline-flex;align-items:center;min-height:44px;color:var(--acc)}
+/* pagina iniziale: apertura con sintesi e numeri, carta, modulo, pannelli per regione, come funziona */
+.home{display:flex;flex-direction:column}
+.hero{display:contents}
+.heroTxt{order:1}.scegli{order:2}.carta{order:3}.perRegione{order:4}.come{order:5}.home>.note{order:6}
+.eyebrow{font:600 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);margin:4px 0 8px}
+.heroTxt h1{font-size:30px;line-height:1.1}
+.lead{font-size:17px;color:var(--muted);margin:12px 0 0;max-width:56ch}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.stat{background:var(--soft);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:700 22px/1.1 "Space Grotesk",sans-serif}
+.stat span{font-size:12.5px;color:var(--muted)}
+.carta{margin:24px 0 0;background:var(--soft);border-radius:16px;padding:14px}
+.carta svg{display:block;width:100%;height:auto;max-height:330px}
+.carta path{stroke-width:1.2;stroke-linejoin:round}
+.carta a:hover path{filter:brightness(.85)}
+.q0{--q:8%}.q1{--q:20%}.q2{--q:35%}.q3{--q:50%}.q4{--q:68%}.q5{--q:86%}
+.carta path,.scala i{fill:color-mix(in srgb,var(--acc) var(--q),var(--soft));stroke:color-mix(in srgb,var(--acc) var(--q),var(--soft));background:color-mix(in srgb,var(--acc) var(--q),var(--soft))}
+.carta figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-size:12px;color:var(--muted);margin-top:6px}
+.scala{display:inline-flex;gap:3px;align-items:center}.scala i{width:16px;height:10px;border-radius:2px;display:inline-block}
+.scegli{margin-top:24px;border:1px solid var(--line);border-radius:16px;padding:18px}
+.scegli h2,.perRegione h2,.come h2{font-size:20px;margin:0 0 14px}
+.perRegione,.come{margin-top:32px}
+.pannelli{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pan{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 8px;height:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink);min-height:44px}
+.pan:hover{border-color:var(--acc)}
+.pan:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pn{font:600 14px Inter,sans-serif;overflow-wrap:break-word}
+.pc{font:700 20px/1 "Space Grotesk",sans-serif;color:var(--acc);text-align:right}
+.pl{grid-column:2;font-size:11px;color:var(--muted);text-align:right}
+.bar{grid-column:1/-1;height:4px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.pannelli .altro{grid-column:1/-1}.altro .pan{background:var(--soft);border-style:dashed}.altro .pc{color:var(--muted)}
+.passi{display:grid;gap:8px}
+.passi div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.passi h3{font-size:16px;margin:0 0 4px}.passi p{margin:0;font-size:14px;color:var(--muted)}
+@media(min-width:760px){
+  .home{display:block}
+  .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
+  .heroTxt h1{font-size:40px}
+  .carta{margin:0}.carta svg{max-height:440px}
+  /* il pulsante resta dopo i settori nell'ordine di tabulazione e sta sotto la regione */
+  .scegli form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-areas:"r s" "b s";grid-template-rows:auto 1fr;column-gap:24px;align-items:start}
+  .scegli fieldset:first-of-type{grid-area:r;margin-bottom:12px}.scegli fieldset+fieldset{grid-area:s;margin:0}.scegli .btn.pri{grid-area:b}
+  .pannelli{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .passi{grid-template-columns:repeat(3,1fr)}
+}
+/* modulo per cambiare regione nell'elenco */
+.cambia{display:flex;gap:6px;align-items:center;flex:0 1 auto}
+.cambia select{width:auto;max-width:min(52vw,280px);padding-block:6px}
 
 /* avvio */
 .intro{margin:4px 0 20px}
@@ -254,12 +300,13 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
 
 /* schermi larghi: barra allineata al contenuto; nella scheda Gare filtri in una colonna laterale sempre aperta e schede su due colonne */
 @media(min-width:960px){
-  /* la barra segue la larghezza del contenuto della pagina aperta: 1160 px per l'elenco, 760 px per le altre */
+  /* la barra segue la larghezza del contenuto della pagina aperta: 1160 px per l'elenco e la pagina iniziale, 760 px per le altre */
   .top{padding-inline:max(16px,calc(50% - 364px))}
-  body:has(#p-gare:not([hidden])) .top{padding-inline:max(16px,calc(50% - 564px))}
+  body:has(#p-gare:not([hidden])) .top,body:has(#p-avvio:not([hidden])) .top{padding-inline:max(16px,calc(50% - 564px))}
   .brand{margin-right:16px}
   .temaBtn{margin-left:8px}
-  main:has(#p-gare:not([hidden])){max-width:1160px}
+  main:has(#p-gare:not([hidden])),main:has(#p-avvio:not([hidden])){max-width:1160px}
+  .pannelli{grid-template-columns:repeat(5,minmax(0,1fr))}
   main{padding-top:24px}
   .status h1{font-size:26px}
   #listUi{display:grid;grid-template-columns:300px minmax(0,1fr);column-gap:28px;align-items:start}
@@ -302,14 +349,16 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   <symbol id="i-imprese" viewBox="0 0 24 24"><path d="M12 12h.01"/> <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/> <path d="M22 13a18.15 18.15 0 0 1-20 0"/> <rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
   <symbol id="i-altro" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/> <rect x="3" y="14" width="7" height="7" rx="1"/> <circle cx="17.5" cy="17.5" r="3.5"/></symbol>
   <symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="i-stella" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
   <!-- marchio GitHub da Octicons 19.44.0, © GitHub Inc., licenza MIT -->
   <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></symbol>
   <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
 </svg>
 <header class="top">
-  <a class="brand" href="#gare" id="brand" aria-label="eurotenders, elenco delle gare">euro<i>tenders</i></a>
+  <a class="brand" href="#avvio" id="brand" aria-label="eurotenders, pagina iniziale"><span class="bl">euro<i>tenders</i></span><span class="bs" aria-hidden="true">e<i>t</i></span></a>
   <div class="tablist" role="tablist" aria-label="Sezioni">
+    <button class="tab" type="button" role="tab" id="tab-avvio" aria-controls="p-avvio" data-tab="avvio" tabindex="-1"><svg class="ico favIco" aria-hidden="true" focusable="false"><use href="#i-casa"/></svg><span class="lbl">Home</span></button>
     <button class="tab" type="button" role="tab" id="tab-gare" aria-controls="p-gare" data-tab="gare">Gare</button>
     <button class="tab" type="button" role="tab" id="tab-preferiti" aria-controls="p-preferiti" data-tab="preferiti" tabindex="-1"><svg class="ico favIco" aria-hidden="true" focusable="false"><use href="#i-stella"/></svg><span class="lbl">Preferiti</span><span class="n" id="favN" hidden></span></button>
     <button class="tab" type="button" role="tab" id="tab-info" aria-controls="p-info" data-tab="info" tabindex="-1">Info</button>
@@ -319,30 +368,53 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
 </header>
 
 <main>
-<section id="p-avvio" aria-labelledby="h-avvio" hidden>
-  <div class="intro">
-    <h1 id="h-avvio">Gare d'appalto aperte nella tua regione</h1>
-    <p><span class="fontiAvvio">Bandi pubblicati sulla Gazzetta europea (TED)</span>, ordinati dalla scadenza più vicina. Scegli la regione; i settori sono facoltativi e si cambiano in seguito.</p>
+<section id="p-avvio" class="home" role="tabpanel" aria-labelledby="h-avvio" hidden>
+  <div class="hero">
+    <div class="heroTxt">
+      <p class="eyebrow">Gare d'appalto pubbliche in Italia</p>
+      <h1 id="h-avvio">Gare d'appalto aperte nella tua regione</h1>
+      <p class="lead">eurotenders raccoglie ogni mattina <span class="fontiAvvio">i bandi pubblicati su TED</span> e li ordina dalla scadenza più vicina. Si consulta dal telefono o dal computer, senza installazioni né account.</p>
+      <ul class="stats" id="stats" hidden>
+        <li class="stat"><b id="stTot"></b><span id="stTotL"></span></li>
+        <li class="stat"><b id="stFonti"></b><span id="stFontiL"></span></li>
+        <li class="stat"><b id="stOra"></b><span id="stOraL"></span></li>
+      </ul>
+    </div>
+    <figure class="carta" id="carta" hidden>
+      <div id="cartaSvg"></div>
+      <figcaption><span>Gare aperte per regione: tocca una regione</span><span class="scala" aria-hidden="true">meno <i class="q1"></i><i class="q2"></i><i class="q3"></i><i class="q4"></i><i class="q5"></i> più</span></figcaption>
+    </figure>
   </div>
-  <form id="avvioForm">
-    <fieldset>
-      <legend id="l-reg">Regione</legend>
-      <select id="avvioRegione" aria-labelledby="l-reg"></select>
-    </fieldset>
-    <fieldset>
-      <legend>Settori <span class="muted">(facoltativo)</span></legend>
-      <div class="chips" id="avvioSettori"></div>
-    </fieldset>
-    <button class="btn pri wide" type="submit">Mostra le gare</button>
-  </form>
+  <section class="scegli" aria-labelledby="h-scegli">
+    <h2 id="h-scegli">Scegli la regione</h2>
+    <form id="avvioForm">
+      <fieldset>
+        <legend id="l-reg">Regione</legend>
+        <select id="avvioRegione" aria-labelledby="l-reg"></select>
+      </fieldset>
+      <fieldset>
+        <legend>Settori <span class="muted">(facoltativo)</span></legend>
+        <div class="chips" id="avvioSettori"></div>
+      </fieldset>
+      <button class="btn pri wide" type="submit">Mostra le gare</button>
+    </form>
+  </section>
+  <nav class="perRegione" aria-labelledby="h-perRegione"><h2 id="h-perRegione">Gare per regione</h2><ul class="pannelli"><li><a class="pan" href="gare/piemonte/" data-r="piemonte"><span class="pn">Piemonte</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/valle-d-aosta/" data-r="valle-d-aosta"><span class="pn">Valle d'Aosta</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/liguria/" data-r="liguria"><span class="pn">Liguria</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/lombardia/" data-r="lombardia"><span class="pn">Lombardia</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/trentino-alto-adige/" data-r="trentino-alto-adige"><span class="pn">Trentino-Alto Adige</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/veneto/" data-r="veneto"><span class="pn">Veneto</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/friuli-venezia-giulia/" data-r="friuli-venezia-giulia"><span class="pn">Friuli-Venezia Giulia</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/emilia-romagna/" data-r="emilia-romagna"><span class="pn">Emilia-Romagna</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/toscana/" data-r="toscana"><span class="pn">Toscana</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/umbria/" data-r="umbria"><span class="pn">Umbria</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/marche/" data-r="marche"><span class="pn">Marche</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/lazio/" data-r="lazio"><span class="pn">Lazio</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/abruzzo/" data-r="abruzzo"><span class="pn">Abruzzo</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/molise/" data-r="molise"><span class="pn">Molise</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/campania/" data-r="campania"><span class="pn">Campania</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/puglia/" data-r="puglia"><span class="pn">Puglia</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/basilicata/" data-r="basilicata"><span class="pn">Basilicata</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/calabria/" data-r="calabria"><span class="pn">Calabria</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/sicilia/" data-r="sicilia"><span class="pn">Sicilia</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li><a class="pan" href="gare/sardegna/" data-r="sardegna"><span class="pn">Sardegna</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span><span class="bar" hidden><i></i></span></a></li><li class="altro"><a class="pan" href="#gare/senza-regione" data-r="senza-regione"><span class="pn">Senza regione specificata</span> <span class="pc"></span> <span class="pl" hidden>gare aperte</span></a></li></ul></nav>
+  <section class="come" aria-labelledby="h-come">
+    <h2 id="h-come">Come funziona</h2>
+    <div class="passi">
+      <div><h3>Fonti ufficiali</h3><p>Avvisi di TED, la gazzetta europea degli appalti<span class="conAnac" hidden>, e della Piattaforma di pubblicità legale dell'ANAC, uniti quando descrivono la stessa gara</span>.</p></div>
+      <div><h3>Ogni mattina</h3><p>L'elenco si aggiorna una volta al giorno; le gare scadute escono e ogni scheda rimanda all'avviso ufficiale.</p></div>
+      <div><h3>Senza account</h3><p>Regione, settori e preferiti restano nel browser di questo dispositivo. Nessun tracciamento.</p></div>
+    </div>
+  </section>
   <div class="note"><p class="trasp"></p></div>
-  <nav class="perRegione" aria-labelledby="h-perRegione"><h2 id="h-perRegione">Gare per regione</h2><ul><li><a href="gare/piemonte/">Piemonte</a></li><li><a href="gare/valle-d-aosta/">Valle d'Aosta</a></li><li><a href="gare/liguria/">Liguria</a></li><li><a href="gare/lombardia/">Lombardia</a></li><li><a href="gare/trentino-alto-adige/">Trentino-Alto Adige</a></li><li><a href="gare/veneto/">Veneto</a></li><li><a href="gare/friuli-venezia-giulia/">Friuli-Venezia Giulia</a></li><li><a href="gare/emilia-romagna/">Emilia-Romagna</a></li><li><a href="gare/toscana/">Toscana</a></li><li><a href="gare/umbria/">Umbria</a></li><li><a href="gare/marche/">Marche</a></li><li><a href="gare/lazio/">Lazio</a></li><li><a href="gare/abruzzo/">Abruzzo</a></li><li><a href="gare/molise/">Molise</a></li><li><a href="gare/campania/">Campania</a></li><li><a href="gare/puglia/">Puglia</a></li><li><a href="gare/basilicata/">Basilicata</a></li><li><a href="gare/calabria/">Calabria</a></li><li><a href="gare/sicilia/">Sicilia</a></li><li><a href="gare/sardegna/">Sardegna</a></li></ul></nav>
 </section>
 
 <section id="p-gare" role="tabpanel" aria-labelledby="tab-gare" hidden>
   <div class="status">
     <h1 id="regName">Gare</h1>
-    <a class="lnk" href="#avvio">Cambia regione</a>
+    <form class="cambia" id="cambiaForm"><label class="sr" for="cambiaRegione">Regione</label><select id="cambiaRegione"></select><button class="btn" type="submit">Cambia</button></form>
     <p class="upd" id="upd"></p>
   </div>
   <p class="stale" id="stale" role="status" hidden></p>
@@ -616,11 +688,11 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     $('#loadErr').hidden = true; $('#listUi').hidden = false;
     try { dati = await load(slug); }
     catch (e) {
-      dati = null; $('#regName').textContent = G.REGIONI.find(r => r[0] === slug)[1]; $('#upd').textContent = ''; $('#stale').hidden = true;
+      dati = null; $('#regName').textContent = G.REGIONI.find(r => r[0] === slug)[1]; $('#upd').textContent = ''; $('#stale').hidden = true; buildCambia();
       $('#loadErrTxt').textContent = 'Non riesco a caricare l\'elenco (' + e.message + '). Controlla la connessione e riprova.';
       $('#loadErr').hidden = false; $('#listUi').hidden = true; return;
     }
-    now = Date.now(); marcaViste(slug, dati.gare); filtri.prov = ''; buildFilters(); renderStatus(); renderList();
+    now = Date.now(); marcaViste(slug, dati.gare); filtri.prov = ''; buildFilters(); buildCambia(); renderStatus(); renderList();
   }
   $('#retry').addEventListener('click', () => { cache.delete(regione); setRegione(regione); });
 
@@ -629,17 +701,65 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     const anac = d ? !!(d.fonti || {}).anac : store.get('anac', false) === true;
     if (d) store.set('anac', anac);
     document.querySelectorAll('.trasp').forEach(p => p.textContent = anac ? TRASP.entrambe : TRASP.ted);
-    document.querySelectorAll('.fontiAvvio').forEach(p => p.textContent = anac ? 'Bandi pubblicati sulla Gazzetta europea (TED) e sulla piattaforma ANAC' : 'Bandi pubblicati sulla Gazzetta europea (TED)');
+    document.querySelectorAll('.fontiAvvio').forEach(p => p.textContent = anac ? 'i bandi pubblicati su TED e sulla Piattaforma di pubblicità legale dell\'ANAC, unisce gli avvisi della stessa gara' : 'i bandi pubblicati su TED');
     document.querySelectorAll('.fontiInfo').forEach(p => p.textContent = anac ? 'tratto dalla banca dati TED dell\'Unione europea e dalla Piattaforma di pubblicità a valore legale di ANAC' : 'tratto dalla banca dati TED dell\'Unione europea');
     document.querySelectorAll('.conAnac').forEach(p => p.hidden = !anac);
   }
   trasparenza(null);
   // prima della scelta della regione la nota segue lo stato delle fonti in meta.json; se il file non arriva resta l'ultimo stato noto
   fetch('data/meta.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
-    .then(m => { if (m && m.v === 2 && m.fonti) trasparenza({ fonti: m.fonti.anac?.attiva === true ? { anac: true } : {} }); }).catch(() => {});
+    .then(m => { if (m && m.v === 2 && m.fonti) { meta = m; trasparenza({ fonti: m.fonti.anac?.attiva === true ? { anac: true } : {} }); renderHome(); } }).catch(() => {});
 
-  // ---- avvio
+  // ---- pagina iniziale: numeri da meta.json, carta da data/confini/italia.json; senza i file restano modulo e nomi delle regioni
+  let meta = null, carta = null;
+  const numero = new Intl.NumberFormat('it-IT', { useGrouping: 'always' });
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function renderHome() {
+    const reg = meta && meta.regioni || {}, conta = s => Number.isFinite(reg[s]?.gare) ? reg[s].gare : null;
+    const max = Math.max(1, ...G.REGIONI.filter(r => r[0] !== 'senza-regione').map(([s]) => conta(s) || 0));
+    document.querySelectorAll('.pan[data-r]').forEach(a => {
+      const n = conta(a.dataset.r), bar = a.querySelector('.bar');
+      a.querySelector('.pc').textContent = n == null ? '' : numero.format(n); a.querySelector('.pl').hidden = n == null;
+      if (bar) { bar.hidden = n == null; bar.firstChild.style.width = n == null ? '0' : Math.round(100 * n / max) + '%'; }
+    });
+    const upd = meta ? G.aggiornamento(meta) : NaN;
+    $('#stats').hidden = !meta || !Number.isFinite(upd);
+    if (!$('#stats').hidden) {
+      const o = { timeZone: 'Europe/Rome' }, giorno = new Intl.DateTimeFormat('it-IT', { ...o, day: 'numeric', month: 'long' });
+      const oggi = new Intl.DateTimeFormat('en-CA', o).format(upd) === new Intl.DateTimeFormat('en-CA', o).format(Date.now());
+      const fonti = Object.entries(meta.fonti).filter(([, f]) => f && f.attiva !== false && Number.isFinite(Date.parse(f.aggiornato))).map(([k]) => k.toUpperCase());
+      $('#stTot').textContent = numero.format(Object.values(reg).reduce((t, r) => t + (Number.isFinite(r?.gare) ? r.gare : 0), 0));
+      $('#stTotL').textContent = oggi ? 'gare aperte oggi' : 'gare aperte al ' + giorno.format(upd);
+      $('#stFonti').textContent = fonti.length === 1 ? '1 fonte' : fonti.length + ' fonti'; $('#stFontiL').textContent = fonti.join(' e ');
+      $('#stOra').textContent = 'ore ' + new Intl.DateTimeFormat('it-IT', { ...o, hour: '2-digit', minute: '2-digit' }).format(upd);
+      $('#stOraL').textContent = 'aggiornato il ' + giorno.format(upd);
+    }
+    if (carta) disegnaCarta(conta, max);
+  }
+  function disegnaCarta(conta, max) {
+    const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('viewBox', carta.viewBox); svg.setAttribute('aria-hidden', 'true');
+    for (const [s, nome] of G.REGIONI) {
+      const d = carta.regioni[s]; if (typeof d !== 'string' || !/^[Mmlz0-9 -]+$/.test(d)) continue;
+      const n = conta(s), a = document.createElementNS(SVGNS, 'a'), path = document.createElementNS(SVGNS, 'path'), t = document.createElementNS(SVGNS, 'title');
+      a.setAttribute('href', 'gare/' + s + '/'); a.setAttribute('tabindex', '-1'); a.dataset.r = s;
+      t.textContent = n == null ? nome : nome + ': ' + numero.format(n) + (n === 1 ? ' gara aperta' : ' gare aperte');
+      path.setAttribute('d', d); path.setAttribute('class', 'q' + (n ? G.classe(n, max) : 0)); a.append(t, path); svg.append(a);
+    }
+    $('#cartaSvg').replaceChildren(svg); $('#carta').hidden = false;
+  }
+  function caricaCarta() {
+    if (caricaCarta.p) return; caricaCarta.p = true;
+    fetch('data/confini/italia.json').then(r => r.ok ? r.json() : null)
+      .then(c => { if (c && c.v === 1 && typeof c.viewBox === 'string' && /^[0-9 ]+$/.test(c.viewBox) && c.regioni) { carta = c; renderHome(); } }).catch(() => {});
+  }
+  // pannelli e carta portano all'elenco interattivo; l'indirizzo della pagina statica resta per i motori di ricerca e per l'apertura in una nuova scheda
+  $('#p-avvio').addEventListener('click', e => {
+    const a = e.target.closest('a[data-r]'); if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); location.hash = '#gare/' + a.dataset.r;
+  });
+
   function buildAvvio() {
+    caricaCarta();
     const sel = $('#avvioRegione'); sel.textContent = '';
     for (const [s, n] of G.REGIONI) sel.append(el('option', { value: s, text: n, selected: s === (regione || 'emilia-romagna') }));
     const box = $('#avvioSettori'); box.textContent = '';
@@ -651,6 +771,17 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     filtri.settori = [...document.querySelectorAll('#avvioSettori [aria-pressed=true]')].map(b => b.dataset.s); store.set('settori', filtri.settori);
     const slug = $('#avvioRegione').value;
     if (location.hash === '#gare') { await setRegione(slug); route(); } else { regione = slug; store.set('regione', slug); dati = null; location.hash = '#gare'; }
+  });
+
+  // ---- cambio di regione dall'elenco
+  function buildCambia() {
+    const sel = $('#cambiaRegione'); sel.textContent = '';
+    for (const [s, n] of G.REGIONI) sel.append(el('option', { value: s, text: n, selected: s === regione }));
+  }
+  $('#cambiaForm').addEventListener('submit', async e => {
+    e.preventDefault(); const slug = $('#cambiaRegione').value;
+    if (!regioniValide.has(slug) || slug === regione) return;
+    lastCard = null; await setRegione(slug); scrollTo(0, 0);
   });
 
   // ---- filtri
@@ -988,7 +1119,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     const page = m ? 'gara' : ['avvio', 'gare', 'preferiti', 'info'].includes(h) ? h : 'gare';
     if (!$('#p-gare').hidden && page === 'gara') { lastCard = document.activeElement?.closest?.('a[data-id]')?.dataset.id || null; lastScroll = scrollY; }
     document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== 'p-' + page);
-    tabs.forEach(t => { const on = t.dataset.tab === (page === 'gara' || page === 'avvio' ? 'gare' : page); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    tabs.forEach(t => { const on = t.dataset.tab === (page === 'gara' ? 'gare' : page); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
     $('#backLink').href = regione ? '#gare' : '#avvio';
     if (page === 'avvio') { buildAvvio(); scrollTo(0, 0); }
     if (page === 'gare') {

@@ -313,7 +313,7 @@ test('pagine per regione: collegamenti dalla pagina d\'avvio, #gare/<regione> ap
   const { p, ctx } = await apri(t);
   const esterni = []; p.on('request', r => { if (!r.url().startsWith(server.url)) esterni.push(r.url()); });
   await p.waitForSelector('#p-avvio:not([hidden])');
-  const link = await p.$$eval('.perRegione a', a => a.map(x => [x.getAttribute('href'), x.textContent]));
+  const link = await p.$$eval('.perRegione a[href^="gare/"]', a => a.map(x => [x.getAttribute('href'), x.querySelector('.pn').textContent]));
   const attese = (await p.evaluate(() => GARE.REGIONI)).filter(r => r[0] !== 'senza-regione').map(([s, n]) => ['gare/' + s + '/', n]);
   assert.deepEqual(link, attese);
   for (const b of await p.$$('.perRegione a')) assert.ok((await b.boundingBox()).height >= 44);
@@ -330,12 +330,66 @@ test('pagine per regione: collegamenti dalla pagina d\'avvio, #gare/<regione> ap
   assert.deepEqual(esterni.filter(u => !u.startsWith('https://tile.openstreetmap.org')), []);
 });
 
+test('pagina iniziale: numeri, carta e pannelli da meta.json; scheda Home e marchio la riaprono dalle pagine interne', async t => {
+  server.setGuasto(); server.setDati({ anac: true });
+  const { p } = await apri(t); await p.waitForSelector('#p-avvio:not([hidden])');
+  const meta = await p.evaluate(() => fetch('data/meta.json').then(r => r.json()));
+  await p.waitForSelector('#carta:not([hidden])'); await p.waitForSelector('#stats:not([hidden])');
+  const tot = Object.values(meta.regioni).reduce((t, r) => t + r.gare, 0);
+  assert.equal(await p.textContent('#stTot'), new Intl.NumberFormat('it-IT', { useGrouping: 'always' }).format(tot));
+  assert.equal(await p.textContent('#stFonti'), '2 fonti'); assert.equal(await p.textContent('#stFontiL'), 'TED e ANAC');
+  assert.match(await p.textContent('#stOra'), /^ore \d\d:\d\d$/);
+  // un pannello per regione più «senza regione», con il numero di meta.json; 20 regioni nella carta, fuori dalla tabulazione
+  const pan = await p.$$eval('.pan', a => a.map(x => [x.dataset.r, x.querySelector('.pc').textContent]));
+  assert.equal(pan.length, 21);
+  for (const [r, n] of pan) assert.equal(n, String(meta.regioni[r]?.gare ?? ''), r);
+  assert.equal(await p.$$eval('#cartaSvg a[data-r]', a => a.filter(x => x.getAttribute('tabindex') === '-1' && x.querySelector('path').getAttribute('d').length > 50).length), 20);
+  assert.match(await p.$eval('#cartaSvg a[data-r=lazio] title', x => x.textContent), /^Lazio: \d+ gare aperte$/);
+  // la scheda Home è selezionata; un pannello apre l'elenco interattivo della regione
+  assert.equal(await p.getAttribute('#tab-avvio', 'aria-selected'), 'true');
+  await p.click('.pan[data-r=emilia-romagna]'); await p.waitForSelector('#cards li');
+  assert.equal(await p.textContent('#regName'), 'Emilia-Romagna'); assert.ok(p.url().endsWith('#gare'));
+  assert.equal(await p.getAttribute('#tab-gare', 'aria-selected'), 'true');
+  // dalle pagine interne si torna alla pagina iniziale con la scheda Home o con il marchio
+  await p.click('#tab-avvio'); await p.waitForSelector('#p-avvio:not([hidden])');
+  await p.click('#tab-info'); await p.waitForSelector('#p-info:not([hidden])');
+  assert.equal(await p.getAttribute('#brand', 'href'), '#avvio');
+  await p.click('#brand'); await p.waitForSelector('#p-avvio:not([hidden])');
+  // sulla carta un clic apre la regione
+  await p.click('#cartaSvg a[data-r=toscana]', { force: true }); await p.waitForSelector('#cards li');
+  assert.equal(await p.textContent('#regName'), 'Toscana');
+  server.setDati();
+});
+
+test('pagina iniziale senza meta.json né carta: restano modulo e nomi delle regioni', async t => {
+  server.setGuasto('meta.json'); server.setDati();
+  const { ctx } = await apri(t, {}); await ctx.route('**/data/confini/italia.json', r => r.fulfill({ status: 404, body: '' }));
+  const { p } = await apri(t, { ctx }); await p.waitForSelector('#p-avvio:not([hidden])');
+  await p.waitForTimeout(300);
+  assert.equal(await p.isHidden('#stats'), true); assert.equal(await p.isHidden('#carta'), true);
+  assert.equal(await p.$$eval('.pan .pc', a => a.filter(x => x.textContent).length), 0);
+  assert.equal(await p.$$eval('.pan .pn', a => a.length), 21);
+  server.setGuasto();
+});
+
+test('elenco: il modulo nella testata cambia regione senza tornare alla pagina iniziale', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t); await avvia(p);
+  assert.equal(await p.$eval('#cambiaRegione', s => s.value), 'emilia-romagna');
+  assert.equal(await p.textContent('#cambiaForm label'), 'Regione');
+  await p.selectOption('#cambiaRegione', 'toscana'); await p.click('#cambiaForm [type=submit]');
+  await p.waitForFunction(() => document.querySelector('#regName').textContent === 'Toscana');
+  assert.ok(p.url().endsWith('#gare')); assert.equal(await p.isHidden('#p-avvio'), true);
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('gare.regione'))), 'toscana');
+  assert.equal(await p.$eval('#cambiaRegione', s => s.value), 'toscana');
+});
+
 test('pagina d\'avvio alla prima visita: la nota sulle fonti segue meta.json prima della scelta della regione', async t => {
   server.setGuasto(); server.setDati({ anac: true });
   const { p } = await apri(t); await p.waitForSelector('#p-avvio:not([hidden])');
   await p.waitForFunction(() => /ANAC/.test(document.querySelector('#p-avvio .trasp').textContent));
   assert.match(await p.textContent('#p-avvio .trasp'), /^L'elenco unisce gli avvisi di TED e di ANAC/);
-  assert.match(await p.textContent('#p-avvio .fontiAvvio'), /TED\) e sulla piattaforma ANAC/);
+  assert.match(await p.textContent('#p-avvio .fontiAvvio'), /su TED e sulla Piattaforma di pubblicità legale dell'ANAC, unisce/);
   const { p: q } = await apri(t, {}); server.setDati(); await q.reload(); await q.waitForSelector('#p-avvio:not([hidden])');
   await q.waitForFunction(() => /^TED pubblica/.test(document.querySelector('#p-avvio .trasp').textContent));
   server.setDati();

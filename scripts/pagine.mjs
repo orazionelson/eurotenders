@@ -30,6 +30,7 @@ const CSS = [ff('Inter', 'inter-latin', '100 900', LAT), ff('Inter', 'inter-lati
   'body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}',
   'a{color:var(--acc)}a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}',
   '.top{display:flex;align-items:center;height:56px;padding:0 16px;border-bottom:1px solid var(--line)}',
+  '.top .topnav{margin:0 0 0 auto;border:0;padding:0;display:flex}.top .topnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font:600 14px Inter,sans-serif;color:var(--muted);text-decoration:none}.top .topnav a:hover{color:var(--ink)}',
   '.brand{font:700 18px/1 "Space Grotesk",sans-serif;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:8px;text-decoration:none}.brand i{font-style:normal;color:light-dark(#7fe0cf,#0b6b5e)}',
   'main{max-width:760px;margin:0 auto;padding:20px 16px 48px}',
   'h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;margin:0}h1{font-size:26px}',
@@ -103,7 +104,7 @@ ${CSS}
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="../../">euro<i>tenders</i></a></header>
+<header class="top"><a class="brand" href="../../#avvio" aria-label="eurotenders, pagina iniziale">euro<i>tenders</i></a><nav class="topnav" aria-label="Sezioni"><a href="../../#avvio">Home</a><a href="../../#gare/${esc(slug)}">Gare</a></nav></header>
 <main>
 <h1>Gare d'appalto aperte in ${esc(nome)}</h1>
 <p class="intro">${intro}</p>
