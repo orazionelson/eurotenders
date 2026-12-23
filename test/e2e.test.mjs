@@ -313,7 +313,8 @@ test('barra: collegamento al repository GitHub; sui telefoni «Preferiti» è un
   const { p } = await apri(t); await avvia(p);
   const gh = p.locator('#ghBtn');
   assert.equal(await gh.getAttribute('href'), 'https://github.com/orazionelson/eurotenders');
-  assert.equal(await gh.getAttribute('aria-label'), 'Codice sorgente su GitHub');
+  assert.equal(await gh.getAttribute('aria-label'), 'Codice sorgente su GitHub (si apre in una nuova scheda)');
+  assert.equal(await gh.getAttribute('target'), '_blank'); assert.equal(await gh.getAttribute('rel'), 'noopener noreferrer');
   const box = await gh.boundingBox(); assert.ok(box.width >= 44 && box.height >= 44);
   await p.focus('#ghBtn'); assert.equal(await p.evaluate(() => document.activeElement.id), 'ghBtn', 'raggiungibile da tastiera');
   for (const w of [320, 375, 414]) {
