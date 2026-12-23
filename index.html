@@ -44,15 +44,19 @@ a{color:var(--acc)}
 .temaBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:2px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
 .temaBtn:hover{border-color:var(--edge)}
 .temaBtn .ico{width:20px;height:20px}
+.ghBtn{border-color:transparent;text-decoration:none}
+.ghBtn:focus-visible,.temaBtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .tab{all:unset;box-sizing:border-box;cursor:pointer;height:var(--tabs);min-width:44px;padding:0 10px;display:inline-flex;align-items:center;font:600 14px Inter,sans-serif;color:var(--muted);border-bottom:3px solid transparent}
 .tab:hover{color:var(--ink)}
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .tab:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
 .tab .n{margin-left:5px;font:700 12px "Space Grotesk",sans-serif;background:var(--soft);border-radius:9px;padding:1px 6px;color:var(--ink)}
-/* telefoni stretti: marchio e schede più compatti, perché ci stia il pulsante del tema */
-@media(max-width:400px){.top{padding:0 6px 0 8px;gap:2px}.brand{font-size:16px;padding:7px 8px;margin-right:4px}.tab{padding:0 7px;position:relative}
+.favIco{display:none}
+/* telefoni stretti: marchio e schede più compatti, perché ci stiano i pulsanti di GitHub e del tema; «Preferiti» diventa una stella */
+@media(max-width:460px){.favIco{display:block;width:20px;height:20px}.tab .lbl{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media(max-width:460px){.top{padding:0 6px 0 8px;gap:2px}.brand{font-size:16px;padding:7px 8px;margin-right:4px}.tab{padding:0 7px;position:relative}
   .tab .n{position:absolute;top:5px;right:-1px;margin:0;font-size:11px;line-height:15px;padding:0 4px;min-width:15px;text-align:center;background:var(--acc);color:var(--accInk)}}
-@media(max-width:350px){.top{padding:0 4px 0 6px;gap:0}.brand{font-size:14px;padding:6px;margin-right:2px}.tab{padding:0 4px;font-size:13px}}
+@media(max-width:350px){.top{padding:0 3px 0 5px;gap:0}.brand{font-size:14px;padding:6px;margin-right:2px}.temaBtn{margin-left:0}.tab{padding:0 4px;font-size:13px}}
 .tablist,.tab{flex:none}
 
 main{max-width:760px;margin:0 auto;padding:16px 16px 48px}
@@ -273,15 +277,19 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   <symbol id="i-imprese" viewBox="0 0 24 24"><path d="M12 12h.01"/> <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/> <path d="M22 13a18.15 18.15 0 0 1-20 0"/> <rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
   <symbol id="i-altro" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/> <rect x="3" y="14" width="7" height="7" rx="1"/> <circle cx="17.5" cy="17.5" r="3.5"/></symbol>
   <symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-stella" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <!-- marchio GitHub da Octicons 19.44.0, © GitHub Inc., licenza MIT -->
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></symbol>
   <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
 </svg>
 <header class="top">
   <a class="brand" href="#gare" id="brand" aria-label="eurotenders, elenco delle gare">euro<i>tenders</i></a>
   <div class="tablist" role="tablist" aria-label="Sezioni">
     <button class="tab" type="button" role="tab" id="tab-gare" aria-controls="p-gare" data-tab="gare">Gare</button>
-    <button class="tab" type="button" role="tab" id="tab-preferiti" aria-controls="p-preferiti" data-tab="preferiti" tabindex="-1">Preferiti<span class="n" id="favN" hidden></span></button>
+    <button class="tab" type="button" role="tab" id="tab-preferiti" aria-controls="p-preferiti" data-tab="preferiti" tabindex="-1"><svg class="ico favIco" aria-hidden="true" focusable="false"><use href="#i-stella"/></svg><span class="lbl">Preferiti</span><span class="n" id="favN" hidden></span></button>
     <button class="tab" type="button" role="tab" id="tab-info" aria-controls="p-info" data-tab="info" tabindex="-1">Info</button>
   </div>
+  <a class="temaBtn ghBtn" id="ghBtn" href="https://github.com/orazionelson/eurotenders" aria-label="Codice sorgente su GitHub" title="Codice sorgente su GitHub"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-github"/></svg></a>
   <button class="temaBtn" type="button" id="temaBtn" aria-label="Passa al tema scuro"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-luna"/></svg></button>
 </header>
 

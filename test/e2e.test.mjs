@@ -308,6 +308,24 @@ test('schermo largo: filtri in colonna laterale, schede su due colonne, barra al
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
 });
 
+test('barra: collegamento al repository GitHub; sui telefoni «Preferiti» è una stella e conserva il nome', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t); await avvia(p);
+  const gh = p.locator('#ghBtn');
+  assert.equal(await gh.getAttribute('href'), 'https://github.com/orazionelson/eurotenders');
+  assert.equal(await gh.getAttribute('aria-label'), 'Codice sorgente su GitHub');
+  const box = await gh.boundingBox(); assert.ok(box.width >= 44 && box.height >= 44);
+  await p.focus('#ghBtn'); assert.equal(await p.evaluate(() => document.activeElement.id), 'ghBtn', 'raggiungibile da tastiera');
+  for (const w of [320, 375, 414]) {
+    await p.setViewportSize({ width: w, height: 700 });
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), w, 'barra senza scorrimento a ' + w);
+    assert.equal(await p.isVisible('#tab-preferiti .favIco'), true);
+    assert.equal((await p.getByRole('tab', { name: 'Preferiti' }).count()), 1, 'nome accessibile a ' + w);
+  }
+  await p.setViewportSize({ width: 1024, height: 700 });
+  assert.equal(await p.isVisible('#tab-preferiti .favIco'), false); assert.equal(await p.isVisible('#tab-preferiti .lbl'), true);
+});
+
 test('pulsante del tema nella barra: passa al tema opposto, resta alla riapertura, concorda con Info', async t => {
   server.setGuasto(); server.setDati();
   const { p } = await apri(t, { scheme: 'dark' }); await avvia(p);
