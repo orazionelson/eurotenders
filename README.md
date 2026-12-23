@@ -15,12 +15,14 @@ L'API di ricerca di TED (`api.ted.europa.eu`) non consente richieste dirette dal
 | `index.html` | Pagina completa: HTML, CSS e JavaScript, senza framework né compilazione |
 | `scripts/ted.mjs` | Raccolta da TED: avvisi di gara in Italia, o di enti italiani senza luogo indicato, con almeno un termine non scaduto, esclusi gli annullamenti; scrive `data/fonti/ted.json` |
 | `scripts/anac.mjs` | Raccolta da ANAC; scrive `data/fonti/anac.json` |
+| `scripts/pagine.mjs` | Pagine statiche per regione (`gare/<regione>/`) e `sitemap.xml`, generate alla pubblicazione per i motori di ricerca |
 | `scripts/tabelle/` | Corrispondenze ufficiali fra nomi e codici (CPV, comuni → NUTS3) e lo script che le rigenera; `confini.mjs` genera i confini provinciali della mappa |
 | `data/confini/` | Confini delle province per regione (GeoJSON), dai confini generalizzati ISTAT al 1° gennaio 2024 |
 | `vendor/leaflet/` | Leaflet 1.9.4 (licenza BSD-2), caricato solo quando si apre la mappa |
 | `vendor/lucide/` | Licenza (ISC) delle icone Lucide usate per i settori, incluse in `index.html` |
 | `vendor/octicons/` | Licenza (MIT) del marchio GitHub usato nella barra, incluso in `index.html` |
 | `img/` | Icona del sito (SVG e PNG) e immagine di anteprima per chat e social |
+| `fonts/` | Caratteri Inter e Space Grotesk (licenza SIL Open Font License), inclusi nel sito |
 | `scripts/unisci.mjs` | Unisce le fonti, elimina le gare scadute e scrive `data/<regione>.json` e `data/meta.json` |
 | `scripts/comune.mjs` | Regioni, province NUTS 2021, settori CPV e funzioni comuni |
 | `.github/workflows/aggiorna.yml` | Raccolta giornaliera, commit dei dati e pubblicazione su GitHub Pages |
@@ -52,7 +54,7 @@ Le prove non fanno richieste di rete: usano risposte reali di TED e di ANAC salv
 cd test
 npm install
 npx playwright install chromium
-npm test           # prove unitarie, TED e ANAC
+npm test           # prove unitarie, TED, ANAC e pagine per regione
 npm run test:e2e   # prove nel browser
 ```
 
@@ -68,8 +70,8 @@ Il servizio interrogato (`/api/v0/avvisi`) è interno e non documentato. Ogni es
 
 TED pubblica soprattutto gare di importo superiore alle soglie europee, sicché l'elenco non è completo e l'avviso ufficiale prevale sempre sui dati mostrati. Con ANAC attiva l'elenco comprende anche le gare nazionali sotto soglia, ma non gli affidamenti diretti senza bando.
 
-Dati © European Union, https://ted.europa.eu, riutilizzati secondo le condizioni pubblicate su https://ted.europa.eu/en/legal-notice. Progetto indipendente, non affiliato all'Unione europea. La pagina non raccoglie dati sui visitatori e non registra nomi o recapiti dei referenti delle gare; i caratteri Inter e Space Grotesk sono caricati da Google Fonts. La vista a mappa usa le tessere di OpenStreetMap (© OpenStreetMap contributors), richieste ai server di OpenStreetMap solo quando la si apre, e i confini provinciali dell'ISTAT (licenza CC BY 4.0).
+Dati © European Union, https://ted.europa.eu, riutilizzati secondo le condizioni pubblicate su https://ted.europa.eu/en/legal-notice. Progetto indipendente, non affiliato all'Unione europea. La pagina non raccoglie dati sui visitatori e non registra nomi o recapiti dei referenti delle gare; i caratteri Inter e Space Grotesk sono inclusi nel sito, senza richieste a servizi esterni. La vista a mappa usa le tessere di OpenStreetMap (© OpenStreetMap contributors), richieste ai server di OpenStreetMap solo quando la si apre, e i confini provinciali dell'ISTAT (licenza CC BY 4.0).
 
 ## Licenza
 
-Il codice è distribuito con licenza MIT (file `LICENSE`). Le librerie e le icone incluse mantengono le proprie licenze: Leaflet (BSD-2), Lucide (ISC) e il marchio GitHub tratto dalle Octicons (MIT). I dati pubblicati restano soggetti alle condizioni delle rispettive fonti, cioè TED, ANAC e ISTAT.
+Il codice è distribuito con licenza MIT (file `LICENSE`). Le librerie, le icone e i caratteri inclusi mantengono le proprie licenze: Leaflet (BSD-2), Lucide (ISC), il marchio GitHub tratto dalle Octicons (MIT), Inter e Space Grotesk (SIL Open Font License 1.1). I dati pubblicati restano soggetti alle condizioni delle rispettive fonti, cioè TED, ANAC e ISTAT.
