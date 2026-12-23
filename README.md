@@ -20,6 +20,7 @@ L'API di ricerca di TED (`api.ted.europa.eu`) non consente richieste dirette dal
 | `vendor/leaflet/` | Leaflet 1.9.4 (licenza BSD-2), caricato solo quando si apre la mappa |
 | `vendor/lucide/` | Licenza (ISC) delle icone Lucide usate per i settori, incluse in `index.html` |
 | `vendor/octicons/` | Licenza (MIT) del marchio GitHub usato nella barra, incluso in `index.html` |
+| `img/` | Icona del sito (SVG e PNG) e immagine di anteprima per chat e social |
 | `scripts/unisci.mjs` | Unisce le fonti, elimina le gare scadute e scrive `data/<regione>.json` e `data/meta.json` |
 | `scripts/comune.mjs` | Regioni, province NUTS 2021, settori CPV e funzioni comuni |
 | `.github/workflows/aggiorna.yml` | Raccolta giornaliera, commit dei dati e pubblicazione su GitHub Pages |
