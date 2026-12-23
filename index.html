@@ -634,6 +634,9 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     document.querySelectorAll('.conAnac').forEach(p => p.hidden = !anac);
   }
   trasparenza(null);
+  // prima della scelta della regione la nota segue lo stato delle fonti in meta.json; se il file non arriva resta l'ultimo stato noto
+  fetch('data/meta.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
+    .then(m => { if (m && m.v === 2 && m.fonti) trasparenza({ fonti: m.fonti.anac?.attiva === true ? { anac: true } : {} }); }).catch(() => {});
 
   // ---- avvio
   function buildAvvio() {

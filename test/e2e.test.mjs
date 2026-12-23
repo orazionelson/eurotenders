@@ -330,6 +330,17 @@ test('pagine per regione: collegamenti dalla pagina d\'avvio, #gare/<regione> ap
   assert.deepEqual(esterni.filter(u => !u.startsWith('https://tile.openstreetmap.org')), []);
 });
 
+test('pagina d\'avvio alla prima visita: la nota sulle fonti segue meta.json prima della scelta della regione', async t => {
+  server.setGuasto(); server.setDati({ anac: true });
+  const { p } = await apri(t); await p.waitForSelector('#p-avvio:not([hidden])');
+  await p.waitForFunction(() => /ANAC/.test(document.querySelector('#p-avvio .trasp').textContent));
+  assert.match(await p.textContent('#p-avvio .trasp'), /^L'elenco unisce gli avvisi di TED e di ANAC/);
+  assert.match(await p.textContent('#p-avvio .fontiAvvio'), /TED\) e sulla piattaforma ANAC/);
+  const { p: q } = await apri(t, {}); server.setDati(); await q.reload(); await q.waitForSelector('#p-avvio:not([hidden])');
+  await q.waitForFunction(() => /^TED pubblica/.test(document.querySelector('#p-avvio .trasp').textContent));
+  server.setDati();
+});
+
 test('anteprima nelle chat: metadati Open Graph con indirizzi assoluti, immagine e icone esistenti', async t => {
   server.setGuasto(); server.setDati();
   const { p } = await apri(t);
