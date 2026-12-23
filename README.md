@@ -15,6 +15,7 @@ L'API di ricerca di TED (`api.ted.europa.eu`) non consente richieste dirette dal
 | `data/confini/` | Confini delle province per regione (GeoJSON), dai confini generalizzati ISTAT al 1° gennaio 2024 |
 | `vendor/leaflet/` | Leaflet 1.9.4 (licenza BSD-2), caricato solo quando si apre la mappa |
 | `vendor/lucide/` | Licenza (ISC) delle icone Lucide usate per i settori, incluse in `index.html` |
+| `vendor/octicons/` | Licenza (MIT) del marchio GitHub usato nella barra, incluso in `index.html` |
 | `scripts/unisci.mjs` | Unisce le fonti, elimina le gare scadute e scrive `data/<regione>.json` e `data/meta.json` |
 | `scripts/comune.mjs` | Regioni, province NUTS 2021, settori CPV e funzioni comuni |
 | `.github/workflows/aggiorna.yml` | Raccolta giornaliera, commit dei dati e pubblicazione su GitHub Pages |
@@ -69,3 +70,7 @@ Il servizio interrogato (`/api/v0/avvisi`) è interno e non documentato. Ogni es
 TED pubblica soprattutto gare di importo superiore alle soglie europee, sicché l'elenco non è completo e l'avviso ufficiale prevale sempre sui dati mostrati. Con ANAC attiva l'elenco comprende anche le gare nazionali sotto soglia, ma non gli affidamenti diretti senza bando.
 
 Dati © European Union, https://ted.europa.eu, riutilizzati secondo le condizioni pubblicate su https://ted.europa.eu/en/legal-notice. Progetto indipendente, non affiliato all'Unione europea. La pagina non raccoglie dati sui visitatori e non registra nomi o recapiti dei referenti delle gare; i caratteri Inter e Space Grotesk sono caricati da Google Fonts. La vista a mappa usa le tessere di OpenStreetMap (© OpenStreetMap contributors), richieste ai server di OpenStreetMap solo quando la si apre, e i confini provinciali dell'ISTAT (licenza CC BY 4.0).
+
+## Licenza
+
+Il codice è distribuito con licenza MIT (file `LICENSE`). Le librerie e le icone incluse mantengono le proprie licenze: Leaflet (BSD-2), Lucide (ISC) e il marchio GitHub tratto dalle Octicons (MIT). I dati pubblicati restano soggetti alle condizioni delle rispettive fonti, cioè TED, ANAC e ISTAT.
