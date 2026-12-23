@@ -75,6 +75,7 @@ jobs:
           cp data/*.json _site/data/
           cp -r data/confini _site/data/
           cp -r vendor _site/
+          cp -r img _site/
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

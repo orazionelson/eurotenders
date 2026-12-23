@@ -308,6 +308,23 @@ test('schermo largo: filtri in colonna laterale, schede su due colonne, barra al
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
 });
 
+test('anteprima nelle chat: metadati Open Graph con indirizzi assoluti, immagine e icone esistenti', async t => {
+  server.setGuasto(); server.setDati();
+  const { p } = await apri(t);
+  const meta = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[property], meta[name]')].map(m => [m.getAttribute('property') || m.name, m.content])));
+  const SITO = 'https://orazionelson.github.io/eurotenders/';
+  assert.equal(meta['og:url'], SITO); assert.equal(meta['og:image'], SITO + 'img/og.png');
+  assert.equal(meta['og:title'], "eurotenders: gare d'appalto aperte"); assert.equal(meta['og:locale'], 'it_IT'); assert.equal(meta['twitter:card'], 'summary_large_image');
+  assert.equal(meta['og:description'], meta.description); assert.match(meta.description, /TED e ANAC/);
+  // le immagini indicate esistono e hanno le misure dichiarate
+  const misura = async u => { const r = await p.request.get(new URL(u, server.url).href); assert.equal(r.status(), 200, u); const b = await r.body(); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  assert.deepEqual(await misura('img/og.png'), [Number(meta['og:image:width']), Number(meta['og:image:height'])]);
+  const icone = await p.evaluate(() => [...document.querySelectorAll('link[rel=icon], link[rel=apple-touch-icon]')].map(l => [l.getAttribute('href'), l.sizes.value]));
+  assert.deepEqual(icone.map(i => i[0]), ['img/icona.svg', 'img/icona-32.png', 'img/icona-180.png']);
+  assert.deepEqual(await misura('img/icona-32.png'), [32, 32]); assert.deepEqual(await misura('img/icona-180.png'), [180, 180]);
+  assert.equal((await p.request.get(server.url + 'img/icona.svg')).status(), 200);
+});
+
 test('barra: collegamento al repository GitHub; sui telefoni «Preferiti» è una stella e conserva il nome', async t => {
   server.setGuasto(); server.setDati();
   const { p } = await apri(t); await avvia(p);
