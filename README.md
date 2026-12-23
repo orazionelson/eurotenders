@@ -1,6 +1,10 @@
 # eurotenders
 
-Pagina web per telefono che mostra le gare d'appalto ancora aperte nella regione scelta, ordinate per scadenza più vicina. Si apre dal browser, senza installazioni né account, ed è pensata per piccole imprese e professionisti. Nome provvisorio.
+eurotenders è una pagina web che raccoglie le gare d'appalto pubbliche ancora aperte in una regione italiana e le ordina per scadenza. Si consulta dal browser del telefono o del computer, senza installazioni né account, ed è pensata soprattutto per piccole imprese e professionisti che vogliono sapere a quali bandi del proprio territorio possono ancora partecipare.
+
+Ogni mattina una raccolta automatica legge due fonti: TED, il supplemento alla Gazzetta ufficiale dell'Unione europea dedicato agli appalti, e la Piattaforma di pubblicità legale dell'ANAC, che dal 2024 pubblica anche i bandi italiani sotto la soglia europea. La raccolta unisce gli avvisi che descrivono la stessa gara, scarta quelli scaduti e prepara un file per regione. Scelta la regione, la pagina permette di filtrare le gare per provincia, settore, importo, fonte e periodo, di vederle su una mappa delle province e di salvarle fra i preferiti, che restano soltanto sul dispositivo. Ogni scheda rimanda all'avviso ufficiale, che resta il riferimento per termini e documenti.
+
+Il sito è pubblicato su GitHub Pages all'indirizzo [orazionelson.github.io/eurotenders](https://orazionelson.github.io/eurotenders/).
 
 ## Come funziona
 
@@ -52,12 +56,6 @@ npm run test:e2e   # prove nel browser
 ```
 
 Le prove end-to-end controllano il primo avvio e quelli successivi, i filtri, il dettaglio con il file .ics, le gare nuove e i preferiti, l'avviso sui dati vecchi, gli errori di caricamento, i testi ostili e, a 375 pixel nei due temi, l'assenza di scorrimento orizzontale, le dimensioni dei controlli e il contrasto WCAG AA.
-
-## Pubblicazione su GitHub Pages
-
-1. In *Settings → Pages* scegliere *GitHub Actions* come origine.
-2. In *Settings → Actions → General* consentire ai workflow la scrittura nel repository.
-3. Avviare *Aggiorna e pubblica* da *Actions* oppure attendere l'esecuzione delle 5:17 (ora di Roma, solare).
 
 ## ANAC
 
