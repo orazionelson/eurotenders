@@ -323,6 +323,8 @@ test('anteprima nelle chat: metadati Open Graph con indirizzi assoluti, immagine
   assert.deepEqual(icone.map(i => i[0]), ['img/icona.svg', 'img/icona-32.png', 'img/icona-180.png']);
   assert.deepEqual(await misura('img/icona-32.png'), [32, 32]); assert.deepEqual(await misura('img/icona-180.png'), [180, 180]);
   assert.equal((await p.request.get(server.url + 'img/icona.svg')).status(), 200);
+  const ld = JSON.parse(await p.textContent('script[type="application/ld+json"]'));
+  assert.equal(ld['@type'], 'WebSite'); assert.equal(ld.url, SITO); assert.equal(ld.description, meta.description);
 });
 
 test('barra: collegamento al repository GitHub; sui telefoni «Preferiti» è una stella e conserva il nome', async t => {
