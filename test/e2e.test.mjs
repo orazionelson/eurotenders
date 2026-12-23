@@ -219,7 +219,7 @@ test('testi e link dei dati non attendibili: niente HTML iniettato, solo http e 
   await p.click('#cards li a'); await p.waitForSelector('#p-gara:not([hidden])');
   assert.equal(await p.$$eval('img, #detail script, #cards script', n => n.length), 0);
   assert.equal(await p.evaluate(() => window.__x), undefined);
-  assert.equal(await p.$$eval('a[href]', n => n.filter(a => !/^(https?:|#)/.test(a.getAttribute('href')) && !a.getAttribute('href').startsWith('data:image')).length), 0);
+  assert.equal(await p.$$eval('a[href]', n => n.filter(a => !/^(https?:|#|gare\/[a-z-]+\/$)/.test(a.getAttribute('href')) && !a.getAttribute('href').startsWith('data:image')).length), 0);
   assert.match(await p.textContent('#h-gara'), /^<img src=x onerror="window.__x=1">Gara ostile$/);
   server.setDati();
 });
@@ -308,13 +308,35 @@ test('schermo largo: filtri in colonna laterale, schede su due colonne, barra al
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
 });
 
+test('pagine per regione: collegamenti dalla pagina d\'avvio, #gare/<regione> apre l\'elenco; caratteri dal sito, nessun servizio esterno', async t => {
+  server.setGuasto(); server.setDati();
+  const { p, ctx } = await apri(t);
+  const esterni = []; p.on('request', r => { if (!r.url().startsWith(server.url)) esterni.push(r.url()); });
+  await p.waitForSelector('#p-avvio:not([hidden])');
+  const link = await p.$$eval('.perRegione a', a => a.map(x => [x.getAttribute('href'), x.textContent]));
+  const attese = (await p.evaluate(() => GARE.REGIONI)).filter(r => r[0] !== 'senza-regione').map(([s, n]) => ['gare/' + s + '/', n]);
+  assert.deepEqual(link, attese);
+  for (const b of await p.$$('.perRegione a')) assert.ok((await b.boundingBox()).height >= 44);
+  // caratteri inclusi nel sito
+  await p.evaluate(() => document.fonts.ready);
+  const caricati = await p.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family));
+  assert.ok(caricati.includes('Inter') && caricati.includes('Space Grotesk'), caricati.join());
+  // indirizzo usato dalle pagine statiche
+  await p.goto(server.url + '#gare/toscana'); await p.waitForSelector('#cards li');
+  assert.equal(await p.textContent('#regName'), 'Toscana'); assert.ok(p.url().endsWith('#gare'));
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('gare.regione'))), 'toscana', 'regione ricordata');
+  await p.goto(server.url + '#gare/inesistente'); await p.waitForSelector('#cards li');
+  assert.equal(await p.textContent('#regName'), 'Toscana', 'regione sconosciuta ignorata');
+  assert.deepEqual(esterni.filter(u => !u.startsWith('https://tile.openstreetmap.org')), []);
+});
+
 test('anteprima nelle chat: metadati Open Graph con indirizzi assoluti, immagine e icone esistenti', async t => {
   server.setGuasto(); server.setDati();
   const { p } = await apri(t);
   const meta = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[property], meta[name]')].map(m => [m.getAttribute('property') || m.name, m.content])));
   const SITO = 'https://orazionelson.github.io/eurotenders/';
   assert.equal(meta['og:url'], SITO); assert.equal(meta['og:image'], SITO + 'img/og.png');
-  assert.equal(meta['og:title'], "eurotenders: gare d'appalto aperte"); assert.equal(meta['og:locale'], 'it_IT'); assert.equal(meta['twitter:card'], 'summary_large_image');
+  assert.equal(meta['og:title'], "eurotenders: gare d'appalto e bandi aperti, regione per regione"); assert.equal(await p.title(), meta['og:title']); assert.equal(meta['og:locale'], 'it_IT'); assert.equal(meta['twitter:card'], 'summary_large_image');
   assert.equal(meta['og:description'], meta.description); assert.match(meta.description, /TED e ANAC/);
   // le immagini indicate esistono e hanno le misure dichiarate
   const misura = async u => { const r = await p.request.get(new URL(u, server.url).href); assert.equal(r.status(), 200, u); const b = await r.body(); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Gare d'appalto pubbliche ancora aperte nella tua regione, dalla scadenza più vicina. Dati TED e ANAC aggiornati ogni giorno.">
-<title>eurotenders: gare d'appalto aperte</title>
+<title>eurotenders: gare d'appalto e bandi aperti, regione per regione</title>
 <link rel="icon" href="img/icona.svg" type="image/svg+xml">
 <link rel="icon" href="img/icona-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/icona-180.png">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="eurotenders">
 <meta property="og:locale" content="it_IT">
 <meta property="og:url" content="https://orazionelson.github.io/eurotenders/">
-<meta property="og:title" content="eurotenders: gare d'appalto aperte">
+<meta property="og:title" content="eurotenders: gare d'appalto e bandi aperti, regione per regione">
 <meta property="og:description" content="Gare d'appalto pubbliche ancora aperte nella tua regione, dalla scadenza più vicina. Dati TED e ANAC aggiornati ogni giorno.">
 <meta property="og:image" content="https://orazionelson.github.io/eurotenders/img/og.png">
 <meta property="og:image:type" content="image/png">
@@ -24,10 +24,14 @@
 <meta property="og:image:alt" content="eurotenders: le gare d'appalto pubbliche ancora aperte nella tua regione, dalla scadenza più vicina">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"eurotenders","url":"https://orazionelson.github.io/eurotenders/","inLanguage":"it","description":"Gare d'appalto pubbliche ancora aperte nella tua regione, dalla scadenza più vicina. Dati TED e ANAC aggiornati ogni giorno."}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* caratteri inclusi nel sito (SIL Open Font License, vedi fonts/): Inter e Space Grotesk variabili, alfabeto latino ed esteso */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/space-grotesk-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 /*
 VOICE   strumento di lavoro sobrio: dice cosa scade e quando, rimanda all'avviso ufficiale
 IDEA    uno scadenzario tascabile delle gare pubbliche della propria regione
@@ -74,7 +78,7 @@ a{color:var(--acc)}
 @media(max-width:460px){.favIco{display:block;width:20px;height:20px}.tab .lbl{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media(max-width:460px){.top{padding:0 6px 0 8px;gap:2px}.brand{font-size:16px;padding:7px 8px;margin-right:4px}.tab{padding:0 7px;position:relative}
   .tab .n{position:absolute;top:5px;right:-1px;margin:0;font-size:11px;line-height:15px;padding:0 4px;min-width:15px;text-align:center;background:var(--acc);color:var(--accInk)}}
-@media(max-width:350px){.top{padding:0 3px 0 5px;gap:0}.brand{font-size:14px;padding:6px;margin-right:2px}.temaBtn{margin-left:0}.tab{padding:0 4px;font-size:13px}}
+@media(max-width:350px){.top{padding:0 3px 0 5px;gap:0}.brand{font-size:13px;padding:6px 5px;margin-right:2px}.temaBtn{margin-left:0}.tab{padding:0 4px;font-size:13px}}
 .tablist,.tab{flex:none}
 
 main{max-width:760px;margin:0 auto;padding:16px 16px 48px}
@@ -90,6 +94,9 @@ label.f,legend.f{display:block;font-size:13px;font-weight:600;color:var(--muted)
 .muted{color:var(--muted);font-size:13px}
 .note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
 .note p{margin:0 0 6px}
+.perRegione{margin-top:20px}.perRegione h2{font-size:15px}
+.perRegione ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;column-gap:14px;font-size:14px}
+.perRegione a{display:inline-flex;align-items:center;min-height:44px;color:var(--acc)}
 
 /* avvio */
 .intro{margin:4px 0 20px}
@@ -329,6 +336,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
     <button class="btn pri wide" type="submit">Mostra le gare</button>
   </form>
   <div class="note"><p class="trasp"></p></div>
+  <nav class="perRegione" aria-labelledby="h-perRegione"><h2 id="h-perRegione">Gare per regione</h2><ul><li><a href="gare/piemonte/">Piemonte</a></li><li><a href="gare/valle-d-aosta/">Valle d'Aosta</a></li><li><a href="gare/liguria/">Liguria</a></li><li><a href="gare/lombardia/">Lombardia</a></li><li><a href="gare/trentino-alto-adige/">Trentino-Alto Adige</a></li><li><a href="gare/veneto/">Veneto</a></li><li><a href="gare/friuli-venezia-giulia/">Friuli-Venezia Giulia</a></li><li><a href="gare/emilia-romagna/">Emilia-Romagna</a></li><li><a href="gare/toscana/">Toscana</a></li><li><a href="gare/umbria/">Umbria</a></li><li><a href="gare/marche/">Marche</a></li><li><a href="gare/lazio/">Lazio</a></li><li><a href="gare/abruzzo/">Abruzzo</a></li><li><a href="gare/molise/">Molise</a></li><li><a href="gare/campania/">Campania</a></li><li><a href="gare/puglia/">Puglia</a></li><li><a href="gare/basilicata/">Basilicata</a></li><li><a href="gare/calabria/">Calabria</a></li><li><a href="gare/sicilia/">Sicilia</a></li><li><a href="gare/sardegna/">Sardegna</a></li></ul></nav>
 </section>
 
 <section id="p-gare" role="tabpanel" aria-labelledby="tab-gare" hidden>
@@ -970,6 +978,8 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:va
   let lastCard = null, lastScroll = 0;
   async function route() {
     let h = location.hash.slice(1);
+    const r = /^gare\/([a-z-]+)$/.exec(h);
+    if (r && regioniValide.has(r[1])) { regione = r[1]; store.set('regione', r[1]); history.replaceState(null, '', '#gare'); h = 'gare'; }
     const m = /^gara\/([a-z-]+)\/(.+)$/.exec(h);
     if (!regione && !m && h !== 'info') h = 'avvio';
     const page = m ? 'gara' : ['avvio', 'gare', 'preferiti', 'info'].includes(h) ? h : 'gare';
