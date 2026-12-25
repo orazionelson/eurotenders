@@ -16,8 +16,8 @@ L'API di ricerca di TED (`api.ted.europa.eu`) non consente richieste dirette dal
 | `scripts/ted.mjs` | Raccolta da TED: avvisi di gara in Italia, o di enti italiani senza luogo indicato, con almeno un termine non scaduto, esclusi gli annullamenti; scrive `data/fonti/ted.json` |
 | `scripts/anac.mjs` | Raccolta da ANAC; scrive `data/fonti/anac.json` |
 | `scripts/pagine.mjs` | Pagine statiche per regione (`gare/<regione>/`) e `sitemap.xml`, generate alla pubblicazione per i motori di ricerca |
-| `scripts/tabelle/` | Corrispondenze ufficiali fra nomi e codici (CPV, comuni → NUTS3) e lo script che le rigenera; `confini.mjs` genera i confini provinciali della mappa |
-| `data/confini/` | Confini delle province per regione (GeoJSON), dai confini generalizzati ISTAT al 1° gennaio 2024 |
+| `scripts/tabelle/` | Corrispondenze ufficiali fra nomi e codici (CPV, comuni → NUTS3) e lo script che le rigenera; `confini.mjs` genera i confini provinciali della mappa, `carta.mjs` ne ricava la carta d'Italia della pagina iniziale |
+| `data/confini/` | Confini delle province per regione (GeoJSON), dai confini generalizzati ISTAT al 1° gennaio 2024, e `italia.json`, la carta delle regioni della pagina iniziale |
 | `vendor/leaflet/` | Leaflet 1.9.4 (licenza BSD-2), caricato solo quando si apre la mappa |
 | `vendor/lucide/` | Licenza (ISC) delle icone Lucide usate per i settori, incluse in `index.html` |
 | `vendor/octicons/` | Licenza (MIT) del marchio GitHub usato nella barra, incluso in `index.html` |
