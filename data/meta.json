@@ -3,18 +3,18 @@
  "fonti": {
   "ted": {
    "attiva": true,
-   "aggiornato": "2026-12-25T11:40:22.703Z",
+   "aggiornato": "2026-12-26T11:05:31.541Z",
    "totale": 1698,
    "stato": "ok"
   },
   "anac": {
    "attiva": true,
-   "aggiornato": "2026-12-25T11:41:25.878Z",
-   "totale": 2235,
+   "aggiornato": "2026-12-26T11:06:54.569Z",
+   "totale": 2245,
    "stato": "ok",
    "letti": {
-    "ultimo": "2026-12-24",
-    "primo": "2026-11-01"
+    "ultimo": "2026-12-25",
+    "primo": "2026-10-22"
    }
   }
  },
@@ -39,7 +39,7 @@
   },
   "lombardia": {
    "nome": "Lombardia",
-   "gare": 302,
+   "gare": 301,
    "ted": 192
   },
   "trentino-alto-adige": {
@@ -99,7 +99,7 @@
   },
   "puglia": {
    "nome": "Puglia",
-   "gare": 188,
+   "gare": 190,
    "ted": 109
   },
   "basilicata": {
