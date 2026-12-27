@@ -3,18 +3,18 @@
  "fonti": {
   "ted": {
    "attiva": true,
-   "aggiornato": "2026-12-26T11:05:31.541Z",
+   "aggiornato": "2026-12-27T11:15:40.113Z",
    "totale": 1698,
    "stato": "ok"
   },
   "anac": {
    "attiva": true,
-   "aggiornato": "2026-12-26T11:06:54.569Z",
-   "totale": 2245,
+   "aggiornato": "2026-12-27T11:16:32.921Z",
+   "totale": 2247,
    "stato": "ok",
    "letti": {
-    "ultimo": "2026-12-25",
-    "primo": "2026-10-22"
+    "ultimo": "2026-12-26",
+    "primo": "2026-10-12"
    }
   }
  },
@@ -84,7 +84,7 @@
   },
   "abruzzo": {
    "nome": "Abruzzo",
-   "gare": 81,
+   "gare": 80,
    "ted": 64
   },
   "molise": {
@@ -94,7 +94,7 @@
   },
   "campania": {
    "nome": "Campania",
-   "gare": 206,
+   "gare": 207,
    "ted": 126
   },
   "puglia": {
