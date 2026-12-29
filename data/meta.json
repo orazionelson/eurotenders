@@ -3,18 +3,18 @@
  "fonti": {
   "ted": {
    "attiva": true,
-   "aggiornato": "2026-12-28T13:22:19.875Z",
-   "totale": 1748,
+   "aggiornato": "2026-12-29T12:46:11.115Z",
+   "totale": 1764,
    "stato": "ok"
   },
   "anac": {
    "attiva": true,
-   "aggiornato": "2026-12-28T13:22:58.758Z",
-   "totale": 2243,
+   "aggiornato": "2026-12-29T12:46:30.355Z",
+   "totale": 2265,
    "stato": "ok",
    "letti": {
-    "ultimo": "2026-12-27",
-    "primo": "2026-10-02"
+    "ultimo": "2026-12-28",
+    "primo": "2026-09-29"
    }
   }
  },
@@ -24,8 +24,8 @@
  "regioni": {
   "piemonte": {
    "nome": "Piemonte",
-   "gare": 163,
-   "ted": 102
+   "gare": 160,
+   "ted": 103
   },
   "valle-d-aosta": {
    "nome": "Valle d'Aosta",
@@ -34,38 +34,38 @@
   },
   "liguria": {
    "nome": "Liguria",
-   "gare": 68,
-   "ted": 53
+   "gare": 70,
+   "ted": 52
   },
   "lombardia": {
    "nome": "Lombardia",
-   "gare": 303,
-   "ted": 194
+   "gare": 302,
+   "ted": 195
   },
   "trentino-alto-adige": {
    "nome": "Trentino-Alto Adige",
-   "gare": 69,
+   "gare": 68,
    "ted": 59
   },
   "veneto": {
    "nome": "Veneto",
-   "gare": 159,
-   "ted": 119
+   "gare": 161,
+   "ted": 122
   },
   "friuli-venezia-giulia": {
    "nome": "Friuli-Venezia Giulia",
-   "gare": 66,
-   "ted": 54
+   "gare": 69,
+   "ted": 57
   },
   "emilia-romagna": {
    "nome": "Emilia-Romagna",
-   "gare": 192,
-   "ted": 131
+   "gare": 194,
+   "ted": 130
   },
   "toscana": {
    "nome": "Toscana",
-   "gare": 147,
-   "ted": 93
+   "gare": 142,
+   "ted": 92
   },
   "umbria": {
    "nome": "Umbria",
@@ -74,57 +74,57 @@
   },
   "marche": {
    "nome": "Marche",
-   "gare": 69,
-   "ted": 48
+   "gare": 68,
+   "ted": 47
   },
   "lazio": {
    "nome": "Lazio",
-   "gare": 385,
-   "ted": 333
+   "gare": 387,
+   "ted": 338
   },
   "abruzzo": {
    "nome": "Abruzzo",
-   "gare": 81,
-   "ted": 64
+   "gare": 77,
+   "ted": 62
   },
   "molise": {
    "nome": "Molise",
-   "gare": 29,
+   "gare": 28,
    "ted": 18
   },
   "campania": {
    "nome": "Campania",
-   "gare": 211,
-   "ted": 130
+   "gare": 212,
+   "ted": 132
   },
   "puglia": {
    "nome": "Puglia",
    "gare": 191,
-   "ted": 110
+   "ted": 112
   },
   "basilicata": {
    "nome": "Basilicata",
-   "gare": 19,
+   "gare": 17,
    "ted": 15
   },
   "calabria": {
    "nome": "Calabria",
-   "gare": 76,
-   "ted": 42
+   "gare": 71,
+   "ted": 39
   },
   "sicilia": {
    "nome": "Sicilia",
-   "gare": 153,
-   "ted": 96
+   "gare": 147,
+   "ted": 95
   },
   "sardegna": {
    "nome": "Sardegna",
-   "gare": 90,
-   "ted": 62
+   "gare": 87,
+   "ted": 63
   },
   "senza-regione": {
    "nome": "Senza regione specificata",
-   "gare": 124,
+   "gare": 132,
    "ted": null
   }
  }
