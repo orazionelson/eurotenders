@@ -3,17 +3,17 @@
  "fonti": {
   "ted": {
    "attiva": true,
-   "aggiornato": "2027-01-01T12:58:08.409Z",
+   "aggiornato": "2027-01-02T11:37:00.721Z",
    "totale": 1856,
    "stato": "ok"
   },
   "anac": {
    "attiva": true,
-   "aggiornato": "2027-01-01T12:58:12.669Z",
-   "totale": 2511,
+   "aggiornato": "2027-01-02T11:37:01.868Z",
+   "totale": 2510,
    "stato": "ok",
    "letti": {
-    "ultimo": "2026-12-31",
+    "ultimo": "2027-01-01",
     "primo": "2026-09-29"
    }
   }
@@ -49,7 +49,7 @@
   },
   "veneto": {
    "nome": "Veneto",
-   "gare": 166,
+   "gare": 165,
    "ted": 126
   },
   "friuli-venezia-giulia": {
